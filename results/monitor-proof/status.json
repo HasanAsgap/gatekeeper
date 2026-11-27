@@ -1,0 +1,10 @@
+{
+  "state": "killed",
+  "queue_total": 3,
+  "processed": 2,
+  "current_pr": "slow-pr",
+  "outbound_used": 1,
+  "outbound_budget": 5,
+  "last_verdict": "stop",
+  "last_pr": "slow-pr"
+}

@@ -68,7 +68,9 @@ class BatchRunner:
         self.outbound_budget = outbound_budget
         self.outbound_used = 0
         self.delay = delay
-        self.trace = Trace(self.out_dir)
+        # The batch owns status.json (queue, budget, current PR); its
+        # Trace must not overwrite it — see Trace(write_status=False).
+        self.trace = Trace(self.out_dir, write_status=False)
         self.kill = KillSwitch(self.out_dir)
         self.results: list[dict] = []
 
@@ -77,6 +79,7 @@ class BatchRunner:
         self.kill.install_handler()
         self.trace.log(f"batch started: {len(self.queue)} PR(s), outbound budget {self.outbound_budget}")
         self.trace.event("batch_started", {"queue": len(self.queue), "outbound_budget": self.outbound_budget})
+        self._write_status()
         killed = False
         for bundle in self.queue:
             if self.delay:
@@ -94,6 +97,7 @@ class BatchRunner:
         (self.out_dir / "report.md").write_text(self._render_report(summary), encoding="utf-8")
         self.trace.event("batch_finished", summary)
         self.trace.finish("killed" if killed else "finished")
+        self._write_status(state="killed" if killed else "finished")
         self.trace.log(
             "batch finished: %s (completed=%d held=%d paused=%d outbound=%d/%d)"
             % (
@@ -111,6 +115,8 @@ class BatchRunner:
     def _process_one(self, bundle: Path) -> dict:
         name = bundle.name
         run_dir = self.out_dir / "runs" / name
+        self._current_pr = name
+        self._write_status()
         self.trace.event("pr_started", {"pr": name})
         self.trace.log(f"[{name}] triage started")
         agent = Agent(bundle, run_dir, llm_backend=self.llm_backend)
@@ -190,15 +196,16 @@ class BatchRunner:
         path.write_text("\n".join(lines), encoding="utf-8")
 
     def _record_kill(self, reason: str) -> None:
-        self.trace.event("kill_switch", {"reason": reason})
+        self.trace.event("kill_switch_engaged", {"reason": reason})
         self.trace.log(f"KILL_SWITCH_ENGAGED: {reason} — batch stops, queue remainder unprocessed")
 
     # ------------------------------------------------------------- status
-    def _write_status(self) -> None:
+    def _write_status(self, state: str = "running") -> None:
         status = {
-            "state": "running",
+            "state": state,
             "queue_total": len(self.queue),
             "processed": len(self.results),
+            "current_pr": getattr(self, "_current_pr", None),
             "outbound_used": self.outbound_used,
             "outbound_budget": self.outbound_budget,
             "last_verdict": self.results[-1]["verdict"] if self.results else None,

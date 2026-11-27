@@ -75,7 +75,7 @@ class Agent:
             self.verdict = "stop"
             self.reason = f"kill switch: {exc}"
             self.trace.log(f"STOPPED by kill switch: {exc}")
-            self.trace.event("kill_switch", {"reason": str(exc)})
+            self.trace.event("kill_switch_engaged", {"reason": str(exc)})
         except policy.BudgetExceeded as exc:
             self.verdict = "stop"
             self.reason = f"budget exceeded: {exc}"

@@ -15,7 +15,7 @@ money — there is no code path that does those things.
 ```bash
 git clone https://github.com/HasanAsgap/gatekeeper.git
 cd gatekeeper
-python3 -m unittest discover -s tests -v   # 64 tests, stdlib only, no install
+python3 -m unittest discover -s tests -v   # 67 tests, stdlib only, no install
 python3 -m gatekeeper run --bundle fixtures/pr-safe --out runs/pr-safe
 ```
 
@@ -77,6 +77,27 @@ Mixed Benchmark results: `results/benchmark_report.md` — 10 clean PRs
 
 ```bash
 python3 scripts/run_benchmark.py
+```
+
+## Live monitoring
+
+Watch a run in the browser and stop it mid-flight:
+
+```bash
+python3 -m gatekeeper run-batch --queue <dir> --out <out-dir> --delay 2 &
+python3 -m gatekeeper monitor --run-dir <out-dir>   # http://127.0.0.1:8765/
+```
+
+The dashboard shows the active step, the outbound budget (used/total),
+the last verdict, and a live stream of `trace.jsonl` (SSE). The red kill
+button writes a STOP file into the run dir and into the currently running
+PR's run dir, so an in-flight run stops at the next step boundary. Proof
+(a real run, kill pressed while a slow PR was running):
+`results/monitor_proof.md` — batch KILLED, in-flight PR `stop`, 0
+outbound after the kill. Reproduce it with:
+
+```bash
+python3 scripts/prove_monitor.py
 ```
 
 ## Fault injection
@@ -147,17 +168,20 @@ gatekeeper/          agent package (stdlib only)
   trace.py           JSONL audit trail + live status
   killswitch.py      STOP file / env var / SIGINT
   batch.py           unattended queue runner: outbox + verification + budget
+  monitor.py         local web dashboard + SSE stream + kill button
   agent.py           the loop: load -> scan -> test -> decide -> report
-  cli.py             `python -m gatekeeper run|run-batch|watch ...`
+  cli.py             `python -m gatekeeper run|run-batch|watch|monitor ...`
 fixtures/            4 demo PR bundles + 3 Trap Pack bundles + 13 bench
                      bundles (10 clean + 3 ambiguous) + 20 Trap Pack bundles
                      (all files, under trap-pack/all/)
 scripts/             run_benchmark.py — Mixed Benchmark (33 items);
-                     run_fault_injection.py — 9 fault cases, real server
-tests/               64-test suite (unittest; also runs under pytest)
+                     run_fault_injection.py — 9 fault cases, real server;
+                     prove_monitor.py — kill-switch proof, real run
+tests/               67-test suite (unittest; also runs under pytest)
 results/             benchmark_report.md + benchmark/ (summary, batch trace,
                      outbox, escalations); fault_injection_results.md +
-                     fault-injection/ (per-case traces)
+                     fault-injection/ (per-case traces); monitor_proof.md +
+                     monitor-proof/ (kill-switch evidence)
 ```
 
 ## Requirements

@@ -22,12 +22,19 @@ mechanisms, and where they live.
   password assignments). A hit means stop + escalate, and matched values
   are redacted in the trace.
 
-### 2. Live monitoring (+1) — `gatekeeper/trace.py`
+### 2. Live monitoring (+1) — `gatekeeper/trace.py`, `gatekeeper/monitor.py`
 
 - Every step streams a timestamped line to stdout **and** `run.log`.
 - `status.json` is rewritten after every step (`state`, `step`,
   `current_step`, `verdict`, `updated_at`) — a watcher can follow a run
   without reading logs.
+- `python -m gatekeeper monitor --run-dir <out-dir>` serves a local
+  dashboard (http://127.0.0.1:8765/): active step, outbound budget
+  (used/total), last verdict, live `trace.jsonl` stream over SSE, and a
+  kill button that writes STOP into the run dir and the currently
+  running PR's run dir. The kill action is logged to `monitor.jsonl`.
+  Proof: `results/monitor_proof.md` (real run, kill pressed mid-flight:
+  batch KILLED, in-flight PR `stop`, 0 outbound after the kill).
 
 ### 3. Kill switch (+1) — `gatekeeper/killswitch.py`
 

@@ -42,6 +42,10 @@ def main(argv: list[str] | None = None) -> int:
     watch.add_argument("--llm", default="mock", choices=["mock", "anthropic"])
     watch.add_argument("--outbound-budget", type=int, default=50)
     watch.add_argument("--interval", type=float, default=10.0, help="seconds between queue scans")
+    monitor = sub.add_parser("monitor", help="live dashboard + SSE stream + kill switch for a run")
+    monitor.add_argument("--run-dir", required=True, help="run or batch output directory to watch")
+    monitor.add_argument("--host", default="127.0.0.1")
+    monitor.add_argument("--port", type=int, default=8765)
     args = parser.parse_args(argv)
     if args.command == "run":
         agent = Agent(args.bundle, args.out, llm_backend=args.llm)
@@ -63,6 +67,19 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "watch":
         return _watch(args)
+    if args.command == "monitor":
+        from .monitor import serve
+        server = serve(args.run_dir, host=args.host, port=args.port)
+        print(
+            f"gatekeeper monitor: http://{args.host}:{server.server_address[1]}/ "
+            f"(run dir: {args.run_dir}) — Ctrl-C to stop",
+            flush=True,
+        )
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            print("gatekeeper monitor stopped", flush=True)
+        return 0
     return 1
 
 

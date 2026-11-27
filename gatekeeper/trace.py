@@ -18,7 +18,7 @@ def _now() -> str:
 
 
 class Trace:
-    def __init__(self, run_dir: str | Path) -> None:
+    def __init__(self, run_dir: str | Path, write_status: bool = True) -> None:
         self.run_dir = Path(run_dir)
         self.run_dir.mkdir(parents=True, exist_ok=True)
         self.trace_path = self.run_dir / "trace.jsonl"
@@ -27,6 +27,10 @@ class Trace:
         self.step = 0
         self.state = "started"
         self.verdict: str | None = None
+        # A batch runner owns status.json itself (richer fields: queue,
+        # outbound budget, current PR). Its Trace must not overwrite it
+        # on every event — pass write_status=False there.
+        self._write_status_enabled = write_status
         self._write_status()
 
     def event(self, step_name: str, detail: dict | None = None) -> None:
@@ -55,6 +59,8 @@ class Trace:
         self._write_status()
 
     def _write_status(self, current_step: str | None = None) -> None:
+        if not self._write_status_enabled:
+            return
         status = {
             "state": self.state,
             "step": self.step,
