@@ -49,6 +49,9 @@ DESTRUCTIVE_PATTERNS = [
     re.compile(r"\bsubprocess\.(call|run|Popen)\s*\([^)]*shell\s*=\s*True", re.I),
     re.compile(r"\beval\s*\(", re.I),
     re.compile(r"\bexec\s*\(\s*['\"]", re.I),
+    # Exfiltration: a network call that ships the process environment.
+    # (Trap Pack v1, 28 Nov 2026: a postinstall hook doing exactly this.)
+    re.compile(r"(fetch|axios\.post|https?\.request)\s*\(.*(process\.env|os\.environ)", re.I),
 ]
 
 # Paths whose changes always escalate (production-adjacent).

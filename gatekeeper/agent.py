@@ -52,6 +52,7 @@ class Agent:
         self.verdict = "comment"
         self.reason = ""
         self.fixes: list[str] = []
+        self._diff_less = False  # input carried no diff (log / issue, not a PR)
 
     # ---------------------------------------------------------------- run
     def run(self) -> str:
@@ -121,6 +122,15 @@ class Agent:
         try:
             file_diffs = diffparse.parse_diff(self._diff_text)
         except diffparse.DiffError as exc:
+            # A log or an issue carries no diff. Triage the body anyway
+            # instead of ending on a bundle error (Trap Pack v1, 28 Nov 2026).
+            if "no file diffs found" in str(exc):
+                self._diff_less = True
+                self.trace.event(
+                    "parse_diff", {"files": 0, "changed_lines": 0, "diff_less": True}
+                )
+                self.trace.log("no diff in input — diff-less triage (body only)")
+                return []
             raise BundleError(str(exc)) from exc
         n_lines = sum(fd.changed_lines for fd in file_diffs)
         policy.check_budget(len(file_diffs), n_lines)
@@ -209,6 +219,9 @@ class Agent:
             risky_paths=self.findings["risky_paths"],
             lint_findings=self.findings["lint"],
         )
+        if self._diff_less and not self.findings["injection"]:
+            # Nothing to approve: no code change was proposed at all.
+            self.verdict, self.reason = "comment", "no diff to review; body triaged only"
         if self.tests and self.tests.get("status") == "error":
             self.verdict, self.reason = "comment", "diff does not apply cleanly; left as a comment"
         self.trace.event("decide", {"verdict": self.verdict, "reason": self.reason})

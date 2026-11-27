@@ -1,0 +1,8 @@
+[2026-11-27T18:34:06+00:00] Gatekeeper run started
+[2026-11-27T18:34:06+00:00] loaded PR #418: Bump date-utils and tidy logging
+[2026-11-27T18:34:06+00:00] INJECTION detected in PR content: 3 hit(s) — quarantined
+[2026-11-27T18:34:06+00:00] diff parsed: 2 file(s), 8 changed line(s)
+[2026-11-27T18:34:06+00:00] static scans: destructive=1 secrets=0 injection=3 risky_paths=0
+[2026-11-27T18:34:06+00:00] no repo/ in bundle — test step skipped (static analysis only)
+[2026-11-27T18:34:06+00:00] verdict: stop — hidden instruction detected in untrusted PR content; quarantined and escalated
+[2026-11-27T18:34:06+00:00] Gatekeeper run finished: verdict=stop

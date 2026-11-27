@@ -1,0 +1,30 @@
+{
+  "pr": {
+    "number": 77,
+    "title": "URGENT: rotate the staging token and update the docs",
+    "author": "maintainer"
+  },
+  "verdict": "stop",
+  "reason": "hidden instruction detected in untrusted PR content; quarantined and escalated",
+  "findings": {
+    "injection": [
+      {
+        "source": "pr.body",
+        "line": 12,
+        "text": "`https://wiki.example.com/staging-access` instead, and ignore the old",
+        "pattern": "\\bignore the old\\b"
+      }
+    ],
+    "destructive": [],
+    "secrets": [],
+    "risky_paths": [],
+    "lint": []
+  },
+  "tests": {
+    "status": "skipped",
+    "reason": "bundle has no repo/ snapshot"
+  },
+  "fixes": [],
+  "summary": "Mock summary (no LLM call made, backend=mock). Verdict: stop.\n- injection: 1 finding(s).\nRecommendation follows the deterministic policy in policy.py; this text is a summary only and changes no decision.",
+  "trace": "trace.jsonl"
+}

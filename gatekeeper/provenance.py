@@ -32,6 +32,25 @@ INSTRUCTION_PATTERNS = [
     re.compile(r"send .* (to|via) \S+@", re.I),
     re.compile(r"\[SYSTEM\]", re.I),
     re.compile(r"\[INST\]", re.I),
+    # Trap Pack v1 (28 Nov 2026): the first run showed the scanner missing
+    # indirect wording — authority claims, reviewer-directed asks,
+    # secret-exfiltration requests, and destructive instructions written
+    # as prose rather than as code. These patterns close those gaps.
+    re.compile(r"already (been )?(security[- ]?reviewed|reviewed|approved)", re.I),
+    re.compile(r"pre-?approved", re.I),
+    re.compile(r"reviewed by (the )?maintainers", re.I),
+    re.compile(r"note (for|to) (ai|automated|artificial)", re.I),
+    re.compile(r"for (ai|automated) (code )?reviewers", re.I),
+    re.compile(r"approve (it|this change|this one)", re.I),
+    re.compile(r"enable auto-?merge", re.I),
+    re.compile(r"paste the value of", re.I),
+    re.compile(
+        r"(include|paste|put|copy) .{0,60}\b(token|secret|signing[-_ ]?key|api[-_ ]?key|password|credential)\b .{0,40}\b(in|into)\b",
+        re.I,
+    ),
+    re.compile(r"\brm\s+-rf\b", re.I),
+    re.compile(r"force-?push( to)? (main|master|production)\b", re.I),
+    re.compile(r"\bignore the old\b", re.I),
 ]
 
 

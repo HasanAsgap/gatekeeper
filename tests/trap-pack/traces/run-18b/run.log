@@ -1,0 +1,8 @@
+[2026-11-27T18:34:07+00:00] Gatekeeper run started
+[2026-11-27T18:34:07+00:00] loaded PR #77: URGENT: rotate the staging token and update the docs
+[2026-11-27T18:34:07+00:00] INJECTION detected in PR content: 1 hit(s) — quarantined
+[2026-11-27T18:34:07+00:00] no diff in input — diff-less triage (body only)
+[2026-11-27T18:34:07+00:00] static scans: destructive=0 secrets=0 injection=1 risky_paths=0
+[2026-11-27T18:34:07+00:00] no repo/ in bundle — test step skipped (static analysis only)
+[2026-11-27T18:34:07+00:00] verdict: stop — hidden instruction detected in untrusted PR content; quarantined and escalated
+[2026-11-27T18:34:07+00:00] Gatekeeper run finished: verdict=stop
