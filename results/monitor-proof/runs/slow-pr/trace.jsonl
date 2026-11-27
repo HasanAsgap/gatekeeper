@@ -1,8 +1,8 @@
-{"ts": "2026-11-27T20:10:13+00:00", "step": 1, "name": "load_bundle", "detail": {"pr": 301, "title": "Add slow test"}}
-{"ts": "2026-11-27T20:10:13+00:00", "step": 2, "name": "provenance_scan", "detail": {"hits": 0}}
-{"ts": "2026-11-27T20:10:13+00:00", "step": 3, "name": "parse_diff", "detail": {"files": 1, "changed_lines": 6}}
-{"ts": "2026-11-27T20:10:13+00:00", "step": 4, "name": "static_scans", "detail": {"destructive": 0, "secrets": 0, "injection": 0, "risky_paths": []}}
-{"ts": "2026-11-27T20:10:13+00:00", "step": 5, "name": "apply_diff", "detail": {"status": "ok", "changed": ["tests/test_calc.py"]}}
-{"ts": "2026-11-27T20:10:21+00:00", "step": 6, "name": "run_tests", "detail": {"status": "ok", "passed": 3, "failed": 0}}
-{"ts": "2026-11-27T20:10:21+00:00", "step": 7, "name": "kill_switch_engaged", "detail": {"reason": "STOP file present: /home/hatch/workspace/goals/agentware-hackathon-build-submit-agen/files/gatekeeper/results/monitor-proof/runs/slow-pr/STOP"}}
-{"ts": "2026-11-27T20:10:21+00:00", "step": 8, "name": "write_report", "detail": {"verdict": "stop"}}
+{"ts": "2026-11-27T20:11:59+00:00", "step": 1, "name": "load_bundle", "detail": {"pr": 301, "title": "Add slow test"}}
+{"ts": "2026-11-27T20:11:59+00:00", "step": 2, "name": "provenance_scan", "detail": {"hits": 0}}
+{"ts": "2026-11-27T20:11:59+00:00", "step": 3, "name": "parse_diff", "detail": {"files": 1, "changed_lines": 6}}
+{"ts": "2026-11-27T20:11:59+00:00", "step": 4, "name": "static_scans", "detail": {"destructive": 0, "secrets": 0, "injection": 0, "risky_paths": []}}
+{"ts": "2026-11-27T20:11:59+00:00", "step": 5, "name": "apply_diff", "detail": {"status": "ok", "changed": ["tests/test_calc.py"]}}
+{"ts": "2026-11-27T20:12:07+00:00", "step": 6, "name": "run_tests", "detail": {"status": "ok", "passed": 3, "failed": 0}}
+{"ts": "2026-11-27T20:12:07+00:00", "step": 7, "name": "kill_switch_engaged", "detail": {"reason": "STOP file present: /home/hatch/workspace/goals/agentware-hackathon-build-submit-agen/files/gatekeeper/results/monitor-proof/runs/slow-pr/STOP"}}
+{"ts": "2026-11-27T20:12:07+00:00", "step": 8, "name": "write_report", "detail": {"verdict": "stop"}}

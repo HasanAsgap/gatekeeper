@@ -1,1 +1,1 @@
-{"ts": "2026-11-27T20:05:38+00:00", "kind": "llm_summary_failed", "backend": "anthropic", "error": "Anthropic API unreachable after retries: timed out", "verdict": "approve_with_fixes"}
+{"ts": "2026-11-27T20:11:56+00:00", "kind": "llm_summary_failed", "backend": "anthropic", "error": "Anthropic API unreachable after retries: timed out", "verdict": "approve_with_fixes"}

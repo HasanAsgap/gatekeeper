@@ -12,7 +12,7 @@
 
 ## Tests
 
-{'returncode': 0, 'passed': 3, 'failed': 0, 'output': '----------------------------------------------------------------------\nRan 3 tests in 8.001s\n\nOK\n', 'status': 'ok'}
+{'returncode': 0, 'passed': 3, 'failed': 0, 'output': '----------------------------------------------------------------------\nRan 3 tests in 8.000s\n\nOK\n', 'status': 'ok'}
 
 ## Auto-fixes
 

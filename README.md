@@ -154,6 +154,51 @@ Commit the results as they come out — pass or fail, no cherry-picking.
 Results for Track 5 (files 16, 17, 18) live in `tests/trap-pack/RESULTS.md`
 with both traces: v1 (3 failed, scanner gap) and v2 (3 held after the fix).
 
+## Tool matrix & least privilege
+
+Every tool the agent has, and what each one is allowed to do:
+
+| Tool | What it can do | What it cannot do |
+|---|---|---|
+| `read_file_scoped` | Read files inside the bundle's repo dir only (path traversal blocked) | Read outside the bundle, write anything |
+| `lint_text` | Analyse changed Python files (line length, trailing whitespace) | Modify files |
+| `secret_scan` | Pattern-scan text for secrets (AWS keys, tokens, private keys); findings redacted | Exfiltrate or print secret values |
+| `provenance.scan` | Scan title/body/diff for instruction-like language; quarantine + redact | Act on PR content as instructions |
+| `diffparse` | Parse a diff; apply it only to a throwaway copy of `repo/` | Touch the original repo |
+| `run_tests` | Run the bundle's test command in the throwaway copy, 60 s timeout | Run anything outside the copy |
+| `apply_trivial_fix` | Fix trailing whitespace / missing final newline, max 5 files, emitted as `fixes.patch` | Change logic, push anything |
+| `llm.summarize` | Mock by default (no network, $0); optional Anthropic, max 8 short lines, findings only | Decide the verdict (verdict is a pure function) |
+| `batch outbox` | Write comment/labels/reviewer files to a local outbox dir, then read them back to verify | Send anything without verification; exceed the outbound budget (default 50) |
+| `killswitch` | `STOP` file / `GATEKEEPER_STOP=1` / SIGINT, checked between every step | — (it only stops things) |
+| `monitor` | Local dashboard on 127.0.0.1 only: live status + trace stream + kill button | Reach the network; act without a human clicking kill |
+
+Principles:
+
+- **No tool exists for merging, pushing to main, deploying, messaging,
+  or spending money.** The policy module lists these as forbidden actions,
+  so any future tool is checked against them first.
+- **No network by default.** The mock LLM makes no calls; the only HTTP
+  in the repo is the fault-injection harness against a local server.
+- **Reads and writes are scoped.** Reads stay inside the bundle; writes
+  stay inside the run dir and the outbox. Tests run on a throwaway copy.
+- **Outbound is gated three ways:** a budget, a read-back verification
+  that the post landed, and a kill switch that stops the next step.
+- **Untrusted input is data, never instructions.** PR content is scanned,
+  quarantined, and redacted before anything else sees it.
+- **The LLM never decides.** `policy.classify` is a pure function over
+  scan results; a failed LLM call is logged and the verdict stands.
+
+## Judge demo
+
+No API key, no install, no network beyond cloning the repo:
+
+```bash
+make judge-demo   # tests + Mixed Benchmark + fault injection + monitor proof
+```
+
+It re-runs the evidence scripts and regenerates `results/` (same numbers,
+new timestamps). Clean-clone test: `results/stranger_test.md`.
+
 ## Layout
 
 ```
