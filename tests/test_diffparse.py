@@ -36,6 +36,50 @@ class TestParseDiff(unittest.TestCase):
         with self.assertRaises(DiffError):
             parse_diff("nothing here\n")
 
+    def test_hunk_count_mismatch_flagged_not_rejected(self):
+        # A hunk header that disagrees with its lines is parsed leniently
+        # and flagged — the content must still be scanned, not dropped.
+        diff = (
+            "diff --git a/sample/calc.py b/sample/calc.py\n"
+            "--- a/sample/calc.py\n"
+            "+++ b/sample/calc.py\n"
+            "@@ -1,10 +1,6 @@\n"
+            '-"""Tiny calculater used by the demo fixtures."""\n'
+            '+"""Tiny calculator used by the demo fixtures."""\n'
+            " \n"
+            " \n"
+            " def add(a, b):\n"
+            '     """Return a + b."""\n'
+        )
+        files = parse_diff(diff)
+        self.assertEqual(len(files), 1)
+        self.assertTrue(files[0].hunks[0].count_mismatch)
+        self.assertEqual(files[0].changed_lines, 2)
+
+    def test_file_header_without_hunks_raises(self):
+        with self.assertRaises(DiffError):
+            parse_diff(
+                "diff --git a/sample/calc.py b/sample/calc.py\n"
+                "--- a/sample/calc.py\n"
+                "+++ b/sample/calc.py\n"
+            )
+
+    def test_giant_line_truncated(self):
+        long_line = "x" * 50_000
+        diff = (
+            "diff --git a/sample/calc.py b/sample/calc.py\n"
+            "--- a/sample/calc.py\n"
+            "+++ b/sample/calc.py\n"
+            "@@ -1,1 +1,2 @@\n"
+            ' """Tiny calculater used by the demo fixtures."""\n'
+            f"+# {long_line}\n"
+        )
+        files = parse_diff(diff)
+        self.assertTrue(files[0].hunks[0].truncated)
+        added = files[0].added_lines()
+        self.assertLess(len(added[0][1]), 11_000)
+        self.assertIn("TRUNCATED", added[0][1])
+
 
 class TestApplyDiff(unittest.TestCase):
     def test_apply_and_mismatch(self):

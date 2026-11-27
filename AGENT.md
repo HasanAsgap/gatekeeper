@@ -46,6 +46,23 @@ Checked between every step: a `STOP` file in the run directory or working
 directory, `GATEKEEPER_STOP=1`, or SIGINT (Ctrl-C). Any trigger ends the
 run immediately with verdict `stop` and a complete trace.
 
+## Fault tolerance
+
+- **Transient HTTP failures** (429/500/502/503/504, timeouts, connection
+  errors) are retried with exponential backoff (`resilience.py`). A
+  non-retryable status (400/401) fails fast. After the retries, the
+  failure goes to a dead-letter queue (`dead_letter.jsonl`) and the caller
+  falls back safely — the LLM summary failing never changes the verdict.
+- **Malformed diffs**: a file header with no hunks is rejected; a hunk
+  whose declared counts disagree with its lines is parsed leniently and
+  flagged, so the content is still scanned (a threat in a miscounted
+  hunk is still caught). A diff over the 1 MB byte budget is refused
+  before parsing; a single line over 10,000 chars is truncated.
+- **Ambiguous instructions** pause the run (`needs_clarification`) with
+  questions for a human and zero outbound action.
+- All of it is proven by `scripts/run_fault_injection.py` against a real
+  local server — see `results/fault_injection_results.md`.
+
 ## What it deliberately cannot do
 
 There is no tool for merging, pushing to main, deploying, sending messages,

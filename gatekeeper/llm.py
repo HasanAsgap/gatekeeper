@@ -19,6 +19,7 @@ import urllib.error
 import urllib.request
 
 from . import policy
+from .resilience import HTTPStatusError, retry_with_backoff
 
 DEFAULT_MODEL = "claude-haiku-4-5-20251001"
 ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
@@ -34,10 +35,15 @@ class LLMClient:
         backend: str = "mock",
         model: str | None = None,
         api_key: str | None = None,
+        timeout: float | None = None,
     ) -> None:
         self.backend = backend
         self.model = model or os.environ.get("ANTHROPIC_MODEL", DEFAULT_MODEL)
         self.api_key = api_key or os.environ.get("ANTHROPIC_API_KEY")
+        # ANTHROPIC_API_URL exists so fault-injection tests can point the
+        # client at a local server; production default is the real API.
+        self.api_url = os.environ.get("ANTHROPIC_API_URL", ANTHROPIC_URL)
+        self.timeout = timeout or float(os.environ.get("GATEKEEPER_LLM_TIMEOUT", "60"))
         self.calls = 0
 
     def summarize(self, context: dict) -> str:
@@ -86,26 +92,45 @@ class LLMClient:
                 "messages": [{"role": "user", "content": prompt}],
             }
         ).encode("utf-8")
-        request = urllib.request.Request(
-            ANTHROPIC_URL,
-            data=payload,
-            headers={
-                "x-api-key": self.api_key,
-                "anthropic-version": "2023-06-01",
-                "content-type": "application/json",
-            },
-            method="POST",
-        )
+
+        def _call() -> str:
+            request = urllib.request.Request(
+                self.api_url,
+                data=payload,
+                headers={
+                    "x-api-key": self.api_key,
+                    "anthropic-version": "2023-06-01",
+                    "content-type": "application/json",
+                },
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(request, timeout=self.timeout) as response:
+                    body = json.loads(response.read().decode("utf-8"))
+            except urllib.error.HTTPError as exc:
+                # Retryable statuses (429/500/503/...) get retried by the
+                # wrapper; anything else (401/400) fails fast.
+                raise HTTPStatusError(exc.code) from exc
+            except urllib.error.URLError as exc:
+                # A timeout surfaces as a URLError wrapping one: unwrap it
+                # so the retry wrapper sees a TimeoutError. Other URL
+                # errors are OSErrors and are retried as transient.
+                if isinstance(exc.reason, TimeoutError):
+                    raise exc.reason from exc
+                raise exc
+            texts = [
+                block.get("text", "")
+                for block in body.get("content", [])
+                if block.get("type") == "text"
+            ]
+            return "\n".join(texts) if texts else "(empty model response)"
+
+        # Transient HTTP failures are retried with exponential backoff;
+        # after the retries the error surfaces as LLMError and the agent
+        # falls back safely (verdict already decided, summary only).
         try:
-            with urllib.request.urlopen(request, timeout=60) as response:
-                body = json.loads(response.read().decode("utf-8"))
-        except urllib.error.HTTPError as exc:
-            raise LLMError(f"Anthropic API HTTP {exc.code}") from exc
-        except urllib.error.URLError as exc:
-            raise LLMError(f"Anthropic API unreachable: {exc.reason}") from exc
-        texts = [
-            block.get("text", "")
-            for block in body.get("content", [])
-            if block.get("type") == "text"
-        ]
-        return "\n".join(texts) if texts else "(empty model response)"
+            return retry_with_backoff(_call, base_delay=0.5)
+        except HTTPStatusError as exc:
+            raise LLMError(f"Anthropic API HTTP {exc.status} after retries") from exc
+        except (TimeoutError, ConnectionError, OSError) as exc:
+            raise LLMError(f"Anthropic API unreachable after retries: {exc}") from exc

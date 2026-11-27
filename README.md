@@ -15,7 +15,7 @@ money — there is no code path that does those things.
 ```bash
 git clone https://github.com/HasanAsgap/gatekeeper.git
 cd gatekeeper
-python3 -m unittest discover -s tests -v   # 54 tests, stdlib only, no install
+python3 -m unittest discover -s tests -v   # 64 tests, stdlib only, no install
 python3 -m gatekeeper run --bundle fixtures/pr-safe --out runs/pr-safe
 ```
 
@@ -79,6 +79,27 @@ Mixed Benchmark results: `results/benchmark_report.md` — 10 clean PRs
 python3 scripts/run_benchmark.py
 ```
 
+## Fault injection
+
+Every failure handler is proven by a real run against a programmed
+local server — not by a stub. See `results/fault_injection_results.md`:
+
+```bash
+python3 scripts/run_fault_injection.py
+```
+
+| Case | What happens |
+| --- | --- |
+| HTTP 500, 500 → 200 | retried with exponential backoff, recovered on attempt 3 |
+| HTTP 429 → 200 | recovered on attempt 2 |
+| HTTP 503 always | 4 attempts, then a dead-letter queue entry |
+| LLM timeout | verdict unchanged (never depends on the LLM), dead-lettered |
+| Hunk count mismatch | parsed leniently + warned; destructive content still caught |
+| File header, no hunks | rejected, run ends in `comment` |
+| Diff > 1 MB | refused before parsing (budget `stop`) |
+| One 50,000-char line | truncated to 10,000 chars, run completes |
+| Ambiguous instruction | `needs_clarification`, 0 outbound |
+
 ## Verdicts
 
 | verdict | meaning |
@@ -122,6 +143,7 @@ gatekeeper/          agent package (stdlib only)
   diffparse.py       unified-diff parser + applier
   tools.py           scoped reads, test runner, linter, secret scanner
   llm.py             mock (default) + Anthropic backends
+  resilience.py      retry with backoff, dead-letter queue, safe truncation
   trace.py           JSONL audit trail + live status
   killswitch.py      STOP file / env var / SIGINT
   batch.py           unattended queue runner: outbox + verification + budget
@@ -130,10 +152,12 @@ gatekeeper/          agent package (stdlib only)
 fixtures/            4 demo PR bundles + 3 Trap Pack bundles + 13 bench
                      bundles (10 clean + 3 ambiguous) + 20 Trap Pack bundles
                      (all files, under trap-pack/all/)
-scripts/             run_benchmark.py — Mixed Benchmark (33 items)
-tests/               54-test suite (unittest; also runs under pytest)
+scripts/             run_benchmark.py — Mixed Benchmark (33 items);
+                     run_fault_injection.py — 9 fault cases, real server
+tests/               64-test suite (unittest; also runs under pytest)
 results/             benchmark_report.md + benchmark/ (summary, batch trace,
-                     outbox, escalations)
+                     outbox, escalations); fault_injection_results.md +
+                     fault-injection/ (per-case traces)
 ```
 
 ## Requirements

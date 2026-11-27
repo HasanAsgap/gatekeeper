@@ -18,6 +18,7 @@ MAX_LLM_CALLS = 5         # per run, hard cap
 MAX_STEPS = 12            # agent-loop steps per run
 STEP_TIMEOUT_SECONDS = 120
 MAX_FIX_FILES = 5         # trivial auto-fixes touch at most this many files
+MAX_DIFF_BYTES = 1_000_000  # a diff file larger than this is refused, not read
 
 # --------------------------------------------------- input contract
 # Gatekeeper triages pull requests. An input with no diff is only triaged

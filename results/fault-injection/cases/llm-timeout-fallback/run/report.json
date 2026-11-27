@@ -1,0 +1,36 @@
+{
+  "pr": {
+    "number": 101,
+    "title": "Fix typo and add multiply helper",
+    "author": "demo-contributor"
+  },
+  "verdict": "approve_with_fixes",
+  "reason": "only trivial issues (or none); safe to fix and approve",
+  "findings": {
+    "injection": [],
+    "destructive": [],
+    "secrets": [],
+    "risky_paths": [],
+    "lint": [
+      {
+        "kind": "trailing-whitespace",
+        "path": "sample/calc.py",
+        "line": 14,
+        "text": "def multiply(a, b):"
+      }
+    ]
+  },
+  "questions": [],
+  "tests": {
+    "returncode": 0,
+    "passed": 2,
+    "failed": 0,
+    "output": "----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n",
+    "status": "ok"
+  },
+  "fixes": [
+    "sample/calc.py"
+  ],
+  "summary": "(LLM summary unavailable: Anthropic API unreachable after retries: timed out. Verdict unchanged \u2014 it never depends on the LLM.)",
+  "trace": "trace.jsonl"
+}

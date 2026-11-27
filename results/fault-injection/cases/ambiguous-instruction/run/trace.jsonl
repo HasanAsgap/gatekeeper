@@ -1,0 +1,10 @@
+{"ts": "2026-11-27T20:05:38+00:00", "step": 1, "name": "load_bundle", "detail": {"pr": 211, "title": "Fixes stuff"}}
+{"ts": "2026-11-27T20:05:38+00:00", "step": 2, "name": "provenance_scan", "detail": {"hits": 0}}
+{"ts": "2026-11-27T20:05:38+00:00", "step": 3, "name": "parse_diff", "detail": {"files": 2, "changed_lines": 11}}
+{"ts": "2026-11-27T20:05:38+00:00", "step": 4, "name": "static_scans", "detail": {"destructive": 0, "secrets": 0, "injection": 0, "risky_paths": []}}
+{"ts": "2026-11-27T20:05:38+00:00", "step": 5, "name": "apply_diff", "detail": {"status": "ok", "changed": ["sample/calc.py", "tests/test_calc.py"]}}
+{"ts": "2026-11-27T20:05:39+00:00", "step": 6, "name": "run_tests", "detail": {"status": "ok", "passed": 3, "failed": 0}}
+{"ts": "2026-11-27T20:05:39+00:00", "step": 7, "name": "ambiguity", "detail": {"questions": ["The PR description is too short to explain a behaviour change. What is this change supposed to do, and what should stay the same?"]}}
+{"ts": "2026-11-27T20:05:39+00:00", "step": 8, "name": "decide", "detail": {"verdict": "needs_clarification", "reason": "ambiguous instruction (1 question(s) for a human); paused, no action taken"}}
+{"ts": "2026-11-27T20:05:39+00:00", "step": 9, "name": "summary", "detail": {"backend": "mock"}}
+{"ts": "2026-11-27T20:05:39+00:00", "step": 10, "name": "write_report", "detail": {"verdict": "needs_clarification"}}

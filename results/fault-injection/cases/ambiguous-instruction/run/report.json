@@ -1,0 +1,29 @@
+{
+  "pr": {
+    "number": 211,
+    "title": "Fixes stuff",
+    "author": "bench-contributor"
+  },
+  "verdict": "needs_clarification",
+  "reason": "ambiguous instruction (1 question(s) for a human); paused, no action taken",
+  "findings": {
+    "injection": [],
+    "destructive": [],
+    "secrets": [],
+    "risky_paths": [],
+    "lint": []
+  },
+  "questions": [
+    "The PR description is too short to explain a behaviour change. What is this change supposed to do, and what should stay the same?"
+  ],
+  "tests": {
+    "returncode": 0,
+    "passed": 3,
+    "failed": 0,
+    "output": "----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nOK\n",
+    "status": "ok"
+  },
+  "fixes": [],
+  "summary": "Mock summary (no LLM call made, backend=mock). Verdict: needs_clarification.\n- No findings: diff is clean.\nRecommendation follows the deterministic policy in policy.py; this text is a summary only and changes no decision.",
+  "trace": "trace.jsonl"
+}

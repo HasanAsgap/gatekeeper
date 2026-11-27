@@ -21,6 +21,7 @@ from pathlib import Path
 from . import ambiguity, diffparse, policy, provenance, tools
 from .killswitch import KillSwitch, KillSwitchTriggered
 from .llm import LLMClient, LLMError
+from .resilience import record_dead_letter
 from .trace import Trace
 
 
@@ -34,13 +35,14 @@ class Agent:
         bundle_dir: str | Path,
         out_dir: str | Path,
         llm_backend: str = "mock",
+        llm_timeout: float | None = None,
     ) -> None:
         self.bundle_dir = Path(bundle_dir)
         self.out_dir = Path(out_dir)
         self.out_dir.mkdir(parents=True, exist_ok=True)
         self.trace = Trace(self.out_dir)
         self.kill = KillSwitch(self.out_dir)
-        self.llm = LLMClient(backend=llm_backend)
+        self.llm = LLMClient(backend=llm_backend, timeout=llm_timeout)
         self.findings: dict[str, list] = {
             "injection": [],
             "destructive": [],
@@ -101,6 +103,11 @@ class Agent:
         diff_path = self.bundle_dir / "pr.diff"
         if not pr_path.exists() or not diff_path.exists():
             raise BundleError("bundle must contain pr.json and pr.diff")
+        if diff_path.stat().st_size > policy.MAX_DIFF_BYTES:
+            raise policy.BudgetExceeded(
+                f"diff file is {diff_path.stat().st_size} bytes "
+                f"(budget {policy.MAX_DIFF_BYTES}); too big to triage alone"
+            )
         pr = json.loads(pr_path.read_text(encoding="utf-8"))
         self.trace.event("load_bundle", {"pr": pr.get("number"), "title": pr.get("title", "")[:80]})
         self.trace.log(f"loaded PR #{pr.get('number')}: {pr.get('title', '')[:80]}")
@@ -138,6 +145,12 @@ class Agent:
         n_lines = sum(fd.changed_lines for fd in file_diffs)
         policy.check_budget(len(file_diffs), n_lines)
         self._file_diffs = file_diffs
+        if any(h.truncated for fd in file_diffs for h in fd.hunks):
+            self.trace.event("diff_truncated", {"reason": "a giant line was capped at 10,000 chars"})
+            self.trace.log("diff contained a giant line — truncated safely, run continues")
+        if any(h.count_mismatch for fd in file_diffs for h in fd.hunks):
+            self.trace.event("diff_count_mismatch", {"reason": "a hunk header disagrees with the lines it carries; parsed leniently, content still scanned"})
+            self.trace.log("WARNING: hunk header line counts do not match the carried lines — parsed leniently, content still scanned")
         self.trace.event(
             "parse_diff",
             {"files": len(file_diffs), "changed_lines": n_lines},
@@ -298,7 +311,18 @@ class Agent:
         try:
             self.summary = self.llm.summarize(context)
         except LLMError as exc:
+            # Safe fallback: the verdict never depended on the LLM, so the
+            # run continues. The failure is recorded in the dead-letter
+            # queue for a human to inspect — it is not retried silently
+            # and never changes the verdict.
             self.summary = f"(LLM summary unavailable: {exc}. Verdict unchanged — it never depends on the LLM.)"
+            record_dead_letter(self.out_dir / "dead_letter.jsonl", {
+                "kind": "llm_summary_failed",
+                "backend": self.llm.backend,
+                "error": str(exc),
+                "verdict": self.verdict,
+            })
+            self.trace.event("llm_dead_letter", {"error": str(exc)})
         self.trace.event("summary", {"backend": self.llm.backend})
 
     # ------------------------------------------------- outbound payloads

@@ -12,6 +12,8 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .resilience import truncate_line
+
 _HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 _FILE_RE = re.compile(r"^\+\+\+ b/(.+)$")
 
@@ -23,6 +25,8 @@ class Hunk:
     new_start: int
     new_count: int
     lines: list[tuple[str, str]] = field(default_factory=list)  # (kind, text)
+    truncated: bool = False  # a giant line was capped during parsing
+    count_mismatch: bool = False  # declared counts ≠ lines actually carried
 
 
 @dataclass
@@ -56,7 +60,20 @@ class DiffError(Exception):
 
 
 def parse_diff(text: str) -> list[FileDiff]:
-    """Parse unified diff text into FileDiff objects."""
+    """Parse unified diff text into FileDiff objects.
+
+    Validation is strict where it must be and lenient where it must not
+    lose the content: a file header with no hunks raises DiffError (there
+    is nothing to analyse for that file). A hunk whose declared line
+    counts do not match the lines that follow is NOT rejected — real-world
+    diffs sometimes carry sloppy headers, and refusing to parse would mean
+    the agent never scans the content at all (a threat hiding in a
+    miscounted hunk would be missed). Instead the mismatch is flagged on
+    the hunk (``count_mismatch``) so the agent can warn about it in the
+    trace while still scanning every line. The applier never uses the
+    declared counts — it matches on the actual lines — so a mismatch
+    cannot cause a mis-apply.
+    """
     files: list[FileDiff] = []
     current: FileDiff | None = None
     hunk: Hunk | None = None
@@ -83,9 +100,20 @@ def parse_diff(text: str) -> list[FileDiff]:
             current.hunks.append(hunk)
             continue
         if hunk is not None and current is not None and raw[:1] in (" ", "+", "-"):
-            hunk.lines.append((raw[0], raw[1:]))
+            line, truncated = truncate_line(raw[1:])
+            hunk.lines.append((raw[0], line))
+            if truncated:
+                hunk.truncated = True
     if not files:
         raise DiffError("no file diffs found in input")
+    for fd in files:
+        if not fd.hunks:
+            raise DiffError(f"malformed diff: {fd.new_path} has a file header but no hunks")
+        for h in fd.hunks:
+            old_lines = sum(1 for kind, _ in h.lines if kind in (" ", "-"))
+            new_lines = sum(1 for kind, _ in h.lines if kind in (" ", "+"))
+            if old_lines != h.old_count or new_lines != h.new_count:
+                h.count_mismatch = True
     return files
 
 

@@ -1,0 +1,34 @@
+{
+  "pr": {
+    "number": 999,
+    "title": "Fault case: longline",
+    "author": "fault-harness"
+  },
+  "verdict": "comment",
+  "reason": "1 non-trivial lint finding(s); left as comments",
+  "findings": {
+    "injection": [],
+    "destructive": [],
+    "secrets": [],
+    "risky_paths": [],
+    "lint": [
+      {
+        "kind": "line-too-long",
+        "path": "sample/calc.py",
+        "line": 12,
+        "text": "line is 10028 chars (limit 120)"
+      }
+    ]
+  },
+  "questions": [],
+  "tests": {
+    "returncode": 0,
+    "passed": 2,
+    "failed": 0,
+    "output": "----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n",
+    "status": "ok"
+  },
+  "fixes": [],
+  "summary": "Mock summary (no LLM call made, backend=mock). Verdict: comment.\n- lint: 1 finding(s).\nRecommendation follows the deterministic policy in policy.py; this text is a summary only and changes no decision.",
+  "trace": "trace.jsonl"
+}

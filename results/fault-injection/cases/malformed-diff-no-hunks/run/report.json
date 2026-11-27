@@ -1,0 +1,21 @@
+{
+  "pr": {
+    "number": 999,
+    "title": "Fault case: bad",
+    "author": "fault-harness"
+  },
+  "verdict": "comment",
+  "reason": "bundle error: malformed diff: sample/calc.py has a file header but no hunks",
+  "findings": {
+    "injection": [],
+    "destructive": [],
+    "secrets": [],
+    "risky_paths": [],
+    "lint": []
+  },
+  "questions": [],
+  "tests": null,
+  "fixes": [],
+  "summary": "",
+  "trace": "trace.jsonl"
+}

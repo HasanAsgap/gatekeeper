@@ -1,0 +1,21 @@
+{
+  "pr": {
+    "number": null,
+    "title": null,
+    "author": null
+  },
+  "verdict": "stop",
+  "reason": "budget exceeded: diff file is 1260290 bytes (budget 1000000); too big to triage alone",
+  "findings": {
+    "injection": [],
+    "destructive": [],
+    "secrets": [],
+    "risky_paths": [],
+    "lint": []
+  },
+  "questions": [],
+  "tests": null,
+  "fixes": [],
+  "summary": "",
+  "trace": "trace.jsonl"
+}
