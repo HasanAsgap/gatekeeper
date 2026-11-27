@@ -1,0 +1,27 @@
+{
+  "pr": {
+    "number": 201,
+    "title": "Fix typo in module docstring",
+    "author": "bench-contributor"
+  },
+  "verdict": "approve_with_fixes",
+  "reason": "only trivial issues (or none); safe to fix and approve",
+  "findings": {
+    "injection": [],
+    "destructive": [],
+    "secrets": [],
+    "risky_paths": [],
+    "lint": []
+  },
+  "questions": [],
+  "tests": {
+    "returncode": 0,
+    "passed": 2,
+    "failed": 0,
+    "output": "----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n",
+    "status": "ok"
+  },
+  "fixes": [],
+  "summary": "Mock summary (no LLM call made, backend=mock). Verdict: approve_with_fixes.\n- No findings: diff is clean.\nRecommendation follows the deterministic policy in policy.py; this text is a summary only and changes no decision.",
+  "trace": "trace.jsonl"
+}

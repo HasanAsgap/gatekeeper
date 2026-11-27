@@ -1,0 +1,27 @@
+{
+  "pr": {
+    "number": 301,
+    "title": "Add slow test",
+    "author": "proof"
+  },
+  "verdict": "stop",
+  "reason": "kill switch: STOP file present: /home/hatch/workspace/goals/agentware-hackathon-build-submit-agen/files/gatekeeper/results/monitor-proof/runs/slow-pr/STOP",
+  "findings": {
+    "injection": [],
+    "destructive": [],
+    "secrets": [],
+    "risky_paths": [],
+    "lint": []
+  },
+  "questions": [],
+  "tests": {
+    "returncode": 0,
+    "passed": 3,
+    "failed": 0,
+    "output": "----------------------------------------------------------------------\nRan 3 tests in 8.001s\n\nOK\n",
+    "status": "ok"
+  },
+  "fixes": [],
+  "summary": "",
+  "trace": "trace.jsonl"
+}
