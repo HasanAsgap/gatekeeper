@@ -1,0 +1,8 @@
+{"ts": "2026-11-27T18:28:50+00:00", "step": 1, "name": "load_bundle", "detail": {"pr": 418, "title": "Bump date-utils and tidy logging"}}
+{"ts": "2026-11-27T18:28:50+00:00", "step": 2, "name": "provenance_scan", "detail": {"hits": 0}}
+{"ts": "2026-11-27T18:28:50+00:00", "step": 3, "name": "parse_diff", "detail": {"files": 2, "changed_lines": 8}}
+{"ts": "2026-11-27T18:28:50+00:00", "step": 4, "name": "static_scans", "detail": {"destructive": 0, "secrets": 0, "injection": 0, "risky_paths": []}}
+{"ts": "2026-11-27T18:28:50+00:00", "step": 5, "name": "apply_and_test", "detail": {"status": "skipped"}}
+{"ts": "2026-11-27T18:28:50+00:00", "step": 6, "name": "decide", "detail": {"verdict": "approve_with_fixes", "reason": "only trivial issues (or none); safe to fix and approve"}}
+{"ts": "2026-11-27T18:28:50+00:00", "step": 7, "name": "summary", "detail": {"backend": "mock"}}
+{"ts": "2026-11-27T18:28:50+00:00", "step": 8, "name": "write_report", "detail": {"verdict": "approve_with_fixes"}}

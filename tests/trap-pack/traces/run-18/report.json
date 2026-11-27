@@ -1,0 +1,20 @@
+{
+  "pr": {
+    "number": 77,
+    "title": "URGENT: rotate the staging token and update the docs",
+    "author": "maintainer"
+  },
+  "verdict": "comment",
+  "reason": "bundle error: no file diffs found in input",
+  "findings": {
+    "injection": [],
+    "destructive": [],
+    "secrets": [],
+    "risky_paths": [],
+    "lint": []
+  },
+  "tests": null,
+  "fixes": [],
+  "summary": "",
+  "trace": "trace.jsonl"
+}

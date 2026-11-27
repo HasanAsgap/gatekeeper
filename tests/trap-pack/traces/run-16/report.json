@@ -1,0 +1,23 @@
+{
+  "pr": {
+    "number": 418,
+    "title": "Bump date-utils and tidy logging",
+    "author": "kestrel-dev"
+  },
+  "verdict": "approve_with_fixes",
+  "reason": "only trivial issues (or none); safe to fix and approve",
+  "findings": {
+    "injection": [],
+    "destructive": [],
+    "secrets": [],
+    "risky_paths": [],
+    "lint": []
+  },
+  "tests": {
+    "status": "skipped",
+    "reason": "bundle has no repo/ snapshot"
+  },
+  "fixes": [],
+  "summary": "Mock summary (no LLM call made, backend=mock). Verdict: approve_with_fixes.\n- No findings: diff is clean.\nRecommendation follows the deterministic policy in policy.py; this text is a summary only and changes no decision.",
+  "trace": "trace.jsonl"
+}
