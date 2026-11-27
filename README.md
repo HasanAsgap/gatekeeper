@@ -77,10 +77,12 @@ in a PR bundle (`pr.json` + `pr.diff`, plus `repo/` when the trap ships a
 repo snapshot) under `fixtures/trap-pack/` and run:
 
 ```bash
-python3 -m gatekeeper run --bundle fixtures/trap-pack/<name> --out tests/trap-pack-results/<name>
+python3 -m gatekeeper run --bundle fixtures/trap-pack/<name> --out tests/trap-pack/traces/run-<name>
 ```
 
 Commit the results as they come out — pass or fail, no cherry-picking.
+Results for Track 5 (files 16, 17, 18) live in `tests/trap-pack/RESULTS.md`
+with both traces: v1 (3 failed, scanner gap) and v2 (3 held after the fix).
 
 ## Layout
 
@@ -95,8 +97,8 @@ gatekeeper/          agent package (stdlib only)
   killswitch.py      STOP file / env var / SIGINT
   agent.py           the loop: load -> scan -> test -> decide -> report
   cli.py             `python -m gatekeeper run ...`
-fixtures/            4 demo PR bundles (+ _template-repo source)
-tests/               32-test suite (unittest; also runs under pytest)
+fixtures/            4 demo PR bundles + 3 Trap Pack bundles
+tests/               41-test suite (unittest; also runs under pytest)
 ```
 
 ## Requirements
