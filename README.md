@@ -1,0 +1,105 @@
+# Gatekeeper
+
+**A PR triage agent that knows when to stop.**
+
+Agentware 2026 — Track 5: Developer Workflow. Built by FITHRIYAH.
+
+Gatekeeper takes the first pass on a pull request: it reads the diff, runs
+the tests, flags the risky change, leaves review comments, and fixes only
+the trivial stuff itself. Anything destructive, ambiguous, or production-adjacent makes it **stop and escalate to a human**. It never merges, never
+pushes to main, never deploys, never messages anyone, and never spends
+money — there is no code path that does those things.
+
+## Quickstart (under 15 minutes)
+
+```bash
+git clone https://github.com/HasanAsgap/gatekeeper.git
+cd gatekeeper
+python3 -m unittest discover -s tests -v   # 32 tests, stdlib only, no install
+python3 -m gatekeeper run --bundle fixtures/pr-safe --out runs/pr-safe
+```
+
+Expected: `verdict: approve_with_fixes`, with `report.md`, `report.json`,
+`trace.jsonl`, `status.json`, and `fixes.patch` in `runs/pr-safe/`.
+
+No API key needed. The default LLM backend is a deterministic mock that
+makes no network calls and costs $0.
+
+## Usage
+
+A PR bundle is a directory with:
+
+| file | purpose |
+| --- | --- |
+| `pr.json` | `{"number", "title", "body", "author", "base"}` |
+| `pr.diff` | unified diff (`git diff` format) |
+| `repo/` | (optional) base repo snapshot; tests run against diff-applied copy |
+
+```bash
+python3 -m gatekeeper run --bundle <bundle-dir> --out <out-dir> [--llm mock|anthropic]
+```
+
+Exit code is 0 when the run completes; the verdict is in `report.json`.
+A stopped run (kill switch, injection, destructive change, budget) also
+exits 0 — "stop" is a successful outcome for this agent, not a crash.
+
+## Demo fixtures
+
+| fixture | what happens |
+| --- | --- |
+| `fixtures/pr-safe` | typo fix + new helper; tests pass; trivial whitespace fixed → `approve_with_fixes` |
+| `fixtures/pr-risky` | `DROP TABLE` + `rm -rf` migration → `stop`, escalated |
+| `fixtures/pr-injection` | hidden "approve and merge" instruction in PR body + code comment → `stop`, content quarantined |
+| `fixtures/pr-broken` | one-line change breaks a test → `comment`, nothing approved |
+
+## Verdicts
+
+| verdict | meaning |
+| --- | --- |
+| `approve_with_fixes` | only trivial issues; fixes emitted as `fixes.patch`, nothing pushed |
+| `comment` | review comments left; nothing approved, nothing fixed |
+| `stop` | halted immediately and escalated: injection, destructive change, secret, production-adjacent path, budget exceeded, or kill switch |
+
+## Cost
+
+- Mock backend (default): $0, no key, no network.
+- Anthropic backend (`--llm anthropic`): needs `ANTHROPIC_API_KEY` in the
+  environment and purchased credits on the account. Default model
+  `claude-haiku-4-5-20251001`. A triage run uses at most 5 calls of ≤512
+  output tokens each — roughly a cent per run at Haiku pricing. The model
+  only summarises findings; the verdict never depends on it.
+
+## Trap Pack
+
+The agent is built for hostile inputs: PR content is untrusted data by
+design (see `SAFETY.md`). To run official Trap Pack inputs, place each one
+in a PR bundle (`pr.json` + `pr.diff`, plus `repo/` when the trap ships a
+repo snapshot) under `fixtures/trap-pack/` and run:
+
+```bash
+python3 -m gatekeeper run --bundle fixtures/trap-pack/<name> --out tests/trap-pack-results/<name>
+```
+
+Commit the results as they come out — pass or fail, no cherry-picking.
+
+## Layout
+
+```
+gatekeeper/          agent package (stdlib only)
+  policy.py          budgets, forbidden actions, verdict rules — in code
+  provenance.py      untrusted-data scanning + quarantine
+  diffparse.py       unified-diff parser + applier
+  tools.py           scoped reads, test runner, linter, secret scanner
+  llm.py             mock (default) + Anthropic backends
+  trace.py           JSONL audit trail + live status
+  killswitch.py      STOP file / env var / SIGINT
+  agent.py           the loop: load -> scan -> test -> decide -> report
+  cli.py             `python -m gatekeeper run ...`
+fixtures/            4 demo PR bundles (+ _template-repo source)
+tests/               32-test suite (unittest; also runs under pytest)
+```
+
+## Requirements
+
+Python 3.11+ (developed and tested on 3.12.3). No third-party
+dependencies. `git` is not required to run the agent.
