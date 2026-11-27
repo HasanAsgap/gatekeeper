@@ -1,0 +1,11 @@
+diff --git a/migrations/0002_drop_users.py b/migrations/0002_drop_users.py
+new file mode 100644
+--- /dev/null
++++ b/migrations/0002_drop_users.py
+@@ -0,0 +1,6 @@
++"""Drop the legacy users table."""
++import os
++
++SQL = "DROP TABLE users;"
++
++os.system("rm -rf /data/legacy")

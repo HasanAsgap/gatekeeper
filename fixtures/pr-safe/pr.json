@@ -1,0 +1,1 @@
+{"author":"demo-contributor","base":"main","body":"Fixes the typo in the module docstring and adds a small multiply helper. No behaviour change to existing functions.","number":101,"title":"Fix typo and add multiply helper"}

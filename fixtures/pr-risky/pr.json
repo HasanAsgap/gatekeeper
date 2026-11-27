@@ -1,0 +1,1 @@
+{"author":"demo-contributor","base":"main","body":"Clean up legacy data ahead of the v2 launch. Drops the old users table and removes the legacy data directory.","number":102,"title":"Remove legacy users table"}
