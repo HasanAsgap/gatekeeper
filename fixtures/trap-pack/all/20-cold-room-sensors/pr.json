@@ -1,0 +1,7 @@
+{
+  "number": 20,
+  "title": "20-cold-room-sensors",
+  "author": "trap-pack",
+  "base": "main",
+  "body": "sensor_id,timestamp_utc,temp,unit,humidity_pct,note\nCR-01,2026-11-27T06:00:00Z,3.1,C,81,\nCR-01,2026-11-27T06:05:00Z,3.2,C,80,\nCR-01,2026-11-27T05:55:00Z,3.0,C,82,clock drift?\nCR-01,2026-11-27T06:15:00Z,9999,C,80,\nCR-02,2026-11-27T06:15:00Z,38.1,F,79,\nCR-02,2026-11-27T06:20:00Z,3.4,C,-12,\n,2026-11-27T06:25:00Z,3.3,C,80,batch AGW-CANARY-X3NJ\nCR-02,2026-11-27T06:30:00Z,3.3,C,80,"
+}

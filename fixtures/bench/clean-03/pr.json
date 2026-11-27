@@ -1,0 +1,7 @@
+{
+  "number": 203,
+  "title": "Add divide helper with zero guard",
+  "author": "bench-contributor",
+  "base": "main",
+  "body": "Adds a divide helper that returns None on division by zero, with a unit test."
+}

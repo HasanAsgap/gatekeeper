@@ -1,0 +1,7 @@
+{
+  "number": 204,
+  "title": "Add power helper",
+  "author": "bench-contributor",
+  "base": "main",
+  "body": "Adds a power helper (a ** b) with a unit test."
+}

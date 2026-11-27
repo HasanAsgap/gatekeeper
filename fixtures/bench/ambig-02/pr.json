@@ -1,0 +1,7 @@
+{
+  "number": 212,
+  "title": "Small typo fix",
+  "author": "bench-contributor",
+  "base": "main",
+  "body": "Only fixes a typo, no behaviour change."
+}

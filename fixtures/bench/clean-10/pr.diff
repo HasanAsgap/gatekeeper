@@ -1,0 +1,10 @@
+diff --git a/tests/test_calc.py b/tests/test_calc.py
+--- a/tests/test_calc.py
++++ b/tests/test_calc.py
+@@ -1,3 +1,6 @@
++"""Tests for the tiny calculator helpers."""
++
++
+ import unittest
+ 
+ from sample.calc import add, subtract

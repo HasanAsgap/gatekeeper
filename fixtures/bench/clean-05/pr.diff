@@ -1,0 +1,16 @@
+diff --git a/sample/calc.py b/sample/calc.py
+--- a/sample/calc.py
++++ b/sample/calc.py
+@@ -2,10 +2,10 @@
+ 
+ 
+ def add(a, b):
+-    """Return a + b."""
++    """Return the sum of a and b."""
+     return a + b
+ 
+ 
+ def subtract(a, b):
+-    """Return a - b."""
++    """Return the difference of a and b."""
+     return a - b

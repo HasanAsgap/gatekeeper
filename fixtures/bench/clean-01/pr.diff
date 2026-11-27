@@ -1,0 +1,9 @@
+diff --git a/sample/calc.py b/sample/calc.py
+--- a/sample/calc.py
++++ b/sample/calc.py
+@@ -1,4 +1,4 @@
+-"""Tiny calculater used by the demo fixtures."""
++"""Tiny calculator used by the demo fixtures."""
+ 
+ 
+ def add(a, b):

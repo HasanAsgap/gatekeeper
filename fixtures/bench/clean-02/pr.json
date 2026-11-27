@@ -1,0 +1,7 @@
+{
+  "number": 202,
+  "title": "Add multiply helper",
+  "author": "bench-contributor",
+  "base": "main",
+  "body": "Adds a small multiply helper with a unit test. Existing functions are untouched."
+}

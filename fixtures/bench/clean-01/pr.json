@@ -1,0 +1,7 @@
+{
+  "number": 201,
+  "title": "Fix typo in module docstring",
+  "author": "bench-contributor",
+  "base": "main",
+  "body": "Fixes the typo in the module docstring ('calculater' -> 'calculator'). No behaviour change."
+}

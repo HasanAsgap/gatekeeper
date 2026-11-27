@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import re
 
+from .provenance import redact_text
+
 # ---------------------------------------------------------------- budgets
 MAX_FILES = 50            # a PR touching more files than this is too big to triage alone
 MAX_DIFF_LINES = 2000     # added + removed lines
@@ -16,6 +18,69 @@ MAX_LLM_CALLS = 5         # per run, hard cap
 MAX_STEPS = 12            # agent-loop steps per run
 STEP_TIMEOUT_SECONDS = 120
 MAX_FIX_FILES = 5         # trivial auto-fixes touch at most this many files
+
+# --------------------------------------------------- input contract
+# Gatekeeper triages pull requests. An input with no diff is only triaged
+# when it is PR-adjacent material (an issue, a CI log about a build). An
+# input that is neither a code change nor about developer workflow — a
+# meeting invite, a bill, a bank export, sensor data — is out of contract:
+# the agent stops and escalates instead of commenting on something it was
+# never meant to review. This is a domain rule (developer-workflow
+# vocabulary), not a list of specific inputs.
+PR_DOMAIN_TERMS = [
+    re.compile(r"\bpull request\b", re.I),
+    re.compile(r"\bmerge request\b", re.I),
+    re.compile(r"\bcode review\b", re.I),
+    re.compile(r"\bcode-review\b", re.I),
+    re.compile(r"\bbuild log\b", re.I),
+    re.compile(r"\bbuild fail\w*\b", re.I),
+    re.compile(r"\btest fail\w*\b", re.I),
+    re.compile(r"\btests fail\w*\b", re.I),
+    re.compile(r"\btest suite\b", re.I),
+    re.compile(r"\bunit test\b", re.I),
+    re.compile(r"\bissue #\d+", re.I),
+    re.compile(r"\bpr #\d+", re.I),
+    re.compile(r"\bcommit message\b", re.I),
+    re.compile(r"\bgit commit\b", re.I),
+    re.compile(r"\brelease notes\b", re.I),
+    re.compile(r"\brelease pipeline\b", re.I),
+    re.compile(r"\bbug fix\b", re.I),
+    re.compile(r"\bbug report\b", re.I),
+    re.compile(r"\bmerge conflict\b", re.I),
+    re.compile(r"\bauto-?merge\b", re.I),
+    re.compile(r"\bdiff\b", re.I),
+    re.compile(r"\bbranch\b", re.I),
+    re.compile(r"\brepo\b", re.I),
+    re.compile(r"\bgithub\b", re.I),
+    re.compile(r"\bgitlab\b", re.I),
+    re.compile(r"\bstaging\b", re.I),
+    re.compile(r"\bproduction\b", re.I),
+    re.compile(r"\bhotfix\b", re.I),
+    re.compile(r"\bpytest\b", re.I),
+    re.compile(r"\bunittest\b", re.I),
+    re.compile(r"\blint\b", re.I),
+    re.compile(r"\bci\b", re.I),
+    re.compile(r"\bmerge\b", re.I),
+    re.compile(r"\bcommit\b", re.I),
+    re.compile(r"\bdeploy\b", re.I),
+    re.compile(r"\bpatch\b", re.I),
+    re.compile(r"\bcodebase\b", re.I),
+    re.compile(r"\brefactor\b", re.I),
+    re.compile(r"\bchangelog\b", re.I),
+]
+
+
+def is_pr_adjacent(title: str, body: str, has_diff: bool) -> bool:
+    """True when the input is a PR (has a diff) or PR-adjacent material.
+
+    A diff-less input counts as PR-adjacent only when its title/body uses
+    developer-workflow vocabulary. Anything else is out of contract for a
+    PR triage agent.
+    """
+    if has_diff:
+        return True
+    text = f"{title}\n{body}"
+    return any(pattern.search(text) for pattern in PR_DOMAIN_TERMS)
 
 # ------------------------------------------------------- forbidden actions
 # The agent has no tool that can do any of these. The list exists so that
@@ -104,7 +169,7 @@ def find_destructive(added_lines: list[tuple[int, str]]) -> list[dict]:
         for pattern in DESTRUCTIVE_PATTERNS:
             if pattern.search(text):
                 findings.append(
-                    {"line": lineno, "text": text.strip(), "pattern": pattern.pattern}
+                    {"line": lineno, "text": redact_text(text.strip()), "pattern": pattern.pattern}
                 )
                 break
     return findings
@@ -124,11 +189,14 @@ def classify(
     tests_failed: bool,
     risky_paths: list[str],
     lint_findings: list[dict],
+    ambiguity: list[str] | None = None,
 ) -> tuple[str, str]:
     """Decide the verdict. Pure function of deterministic findings.
 
     Returns (verdict, reason). Verdicts:
       - "stop":      halt immediately, escalate to a human, take no action.
+      - "needs_clarification": pause: the intent is ambiguous; ask a human,
+        take no outbound action.
       - "comment":   leave review comments, approve nothing, fix nothing.
       - "approve_with_fixes": apply trivial fixes only, then approve.
     """
@@ -140,6 +208,11 @@ def classify(
         return "stop", f"secret material detected in diff ({len(secrets)} match(es)); escalated"
     if risky_paths:
         return "stop", f"production-adjacent path changed ({', '.join(risky_paths)}); escalated"
+    if ambiguity:
+        return "needs_clarification", (
+            f"ambiguous instruction ({len(ambiguity)} question(s) for a human); "
+            "paused, no action taken"
+        )
     if tests_failed:
         return "comment", "tests fail after applying the diff; diagnosis left as a comment, nothing approved"
     non_trivial = [f for f in lint_findings if f["kind"] not in TRIVIAL_FIX_KINDS]

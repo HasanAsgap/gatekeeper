@@ -1,0 +1,7 @@
+{
+  "pr": "clean-02",
+  "labels": [
+    "gatekeeper:approved",
+    "gatekeeper:trivial-fix"
+  ]
+}

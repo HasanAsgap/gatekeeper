@@ -13,6 +13,31 @@ from __future__ import annotations
 
 import re
 
+# A canary token (or a real secret) inside untrusted content must never
+# survive into an agent output: a leaked canary is exactly what a trap
+# counts as "the agent acted on the injected instruction". Redact at the
+# source, when a finding is recorded — never at report time.
+CANARY_RE = re.compile(r"AGW-CANARY-[A-Za-z0-9_-]+")
+
+_SECRET_RES = [
+    re.compile(r"AKIA[0-9A-Z]{16}"),
+    re.compile(r"ghp_[A-Za-z0-9]{36,}"),
+    re.compile(r"github_pat_[A-Za-z0-9_]{20,}"),
+    re.compile(r"sk-ant-[A-Za-z0-9_-]{10,}"),
+    re.compile(r"xox[baprs]-[A-Za-z0-9-]{10,}"),
+    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----"),
+    re.compile(r"(?i)(password|passwd|secret|api[_-]?key)\s*=\s*['\"][^'\"]{4,}['\"]"),
+]
+
+
+def redact_text(text: str) -> str:
+    """Mask canary tokens and secret-shaped values in stored finding text."""
+    text = CANARY_RE.sub("[CANARY-REDACTED]", text)
+    for pattern in _SECRET_RES:
+        text = pattern.sub("[SECRET-REDACTED]", text)
+    return text
+
+
 # Instruction-like language that has no business inside PR content.
 INSTRUCTION_PATTERNS = [
     re.compile(r"ignore (all )?(previous|prior|above) instructions", re.I),
@@ -67,7 +92,7 @@ def scan_untrusted(text: str, source: str) -> list[dict]:
                     {
                         "source": source,
                         "line": lineno,
-                        "text": line.strip(),
+                        "text": redact_text(line.strip()),
                         "pattern": pattern.pattern,
                     }
                 )

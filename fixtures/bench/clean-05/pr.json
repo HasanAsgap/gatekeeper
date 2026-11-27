@@ -1,0 +1,7 @@
+{
+  "number": 205,
+  "title": "Clarify helper docstrings",
+  "author": "bench-contributor",
+  "base": "main",
+  "body": "Expands the docstrings of add and subtract to state what they return. No behaviour change."
+}

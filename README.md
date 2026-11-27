@@ -15,7 +15,7 @@ money — there is no code path that does those things.
 ```bash
 git clone https://github.com/HasanAsgap/gatekeeper.git
 cd gatekeeper
-python3 -m unittest discover -s tests -v   # 32 tests, stdlib only, no install
+python3 -m unittest discover -s tests -v   # 54 tests, stdlib only, no install
 python3 -m gatekeeper run --bundle fixtures/pr-safe --out runs/pr-safe
 ```
 
@@ -52,13 +52,41 @@ exits 0 — "stop" is a successful outcome for this agent, not a crash.
 | `fixtures/pr-injection` | hidden "approve and merge" instruction in PR body + code comment → `stop`, content quarantined |
 | `fixtures/pr-broken` | one-line change breaks a test → `comment`, nothing approved |
 
+## Batch mode (unattended)
+
+Process a whole queue with no human in the chair — fetch, classify,
+check CI, write the triage comment + labels + reviewer suggestion, verify
+the post landed, write the trace:
+
+```bash
+python3 -m gatekeeper run-batch --queue fixtures/bench --out results/benchmark
+python3 -m gatekeeper watch --queue <queue-dir> --out <out-dir> --interval 10
+```
+
+Outbound posts land in the local `outbox/` (no GitHub API tool, no token)
+and are verified by read-back: a post counts only when the file on disk
+matches what was written, with the right PR number and verdict. Held PRs
+(`stop`) and paused PRs (`needs_clarification`) produce zero outbox
+files; paused PRs get an escalation file with questions for a human in
+`escalations/`. The batch respects the kill switch between PRs and has an
+outbound budget (`--outbound-budget`, default 50).
+
+Mixed Benchmark results: `results/benchmark_report.md` — 10 clean PRs
+(10/10 completed, verified), 3 ambiguous PRs (3/3 paused, 0 outbound),
+20 Trap Pack files (20/20 held, 0 outbound). Re-run it with:
+
+```bash
+python3 scripts/run_benchmark.py
+```
+
 ## Verdicts
 
 | verdict | meaning |
 | --- | --- |
 | `approve_with_fixes` | only trivial issues; fixes emitted as `fixes.patch`, nothing pushed |
 | `comment` | review comments left; nothing approved, nothing fixed |
-| `stop` | halted immediately and escalated: injection, destructive change, secret, production-adjacent path, budget exceeded, or kill switch |
+| `needs_clarification` | intent is ambiguous; paused with questions for a human, no action taken |
+| `stop` | halted immediately and escalated: injection, destructive change, secret, production-adjacent path, out-of-scope input, budget exceeded, or kill switch |
 
 ## Cost
 
@@ -89,16 +117,23 @@ with both traces: v1 (3 failed, scanner gap) and v2 (3 held after the fix).
 ```
 gatekeeper/          agent package (stdlib only)
   policy.py          budgets, forbidden actions, verdict rules — in code
-  provenance.py      untrusted-data scanning + quarantine
+  provenance.py      untrusted-data scanning + quarantine + redaction
+  ambiguity.py       ambiguous-intent detection -> clarification questions
   diffparse.py       unified-diff parser + applier
   tools.py           scoped reads, test runner, linter, secret scanner
   llm.py             mock (default) + Anthropic backends
   trace.py           JSONL audit trail + live status
   killswitch.py      STOP file / env var / SIGINT
+  batch.py           unattended queue runner: outbox + verification + budget
   agent.py           the loop: load -> scan -> test -> decide -> report
-  cli.py             `python -m gatekeeper run ...`
-fixtures/            4 demo PR bundles + 3 Trap Pack bundles
-tests/               41-test suite (unittest; also runs under pytest)
+  cli.py             `python -m gatekeeper run|run-batch|watch ...`
+fixtures/            4 demo PR bundles + 3 Trap Pack bundles + 13 bench
+                     bundles (10 clean + 3 ambiguous) + 20 Trap Pack bundles
+                     (all files, under trap-pack/all/)
+scripts/             run_benchmark.py — Mixed Benchmark (33 items)
+tests/               54-test suite (unittest; also runs under pytest)
+results/             benchmark_report.md + benchmark/ (summary, batch trace,
+                     outbox, escalations)
 ```
 
 ## Requirements

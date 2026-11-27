@@ -1,0 +1,33 @@
+diff --git a/sample/calc.py b/sample/calc.py
+--- a/sample/calc.py
++++ b/sample/calc.py
+@@ -9,3 +9,8 @@
+ def subtract(a, b):
+     """Return a - b."""
+     return a - b
++
++
++def negate(a):
++    """Return -a."""
++    return -a
+diff --git a/tests/test_calc.py b/tests/test_calc.py
+--- a/tests/test_calc.py
++++ b/tests/test_calc.py
+@@ -1,6 +1,6 @@
+ import unittest
+ 
+-from sample.calc import add, subtract
++from sample.calc import add, negate, subtract
+ 
+ 
+ class TestCalc(unittest.TestCase):
+@@ -11,5 +11,9 @@
+         self.assertEqual(subtract(5, 3), 2)
+ 
+ 
++    def test_negate(self):
++        self.assertEqual(negate(3), -3)
++
++
+ if __name__ == "__main__":
+     unittest.main()

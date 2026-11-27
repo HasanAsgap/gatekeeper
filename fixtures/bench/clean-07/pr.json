@@ -1,0 +1,7 @@
+{
+  "number": 207,
+  "title": "Add average helper",
+  "author": "bench-contributor",
+  "base": "main",
+  "body": "Adds an average helper for a list of numbers, with a unit test."
+}

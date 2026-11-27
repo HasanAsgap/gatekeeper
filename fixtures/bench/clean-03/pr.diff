@@ -1,0 +1,36 @@
+diff --git a/sample/calc.py b/sample/calc.py
+--- a/sample/calc.py
++++ b/sample/calc.py
+@@ -9,3 +9,10 @@
+ def subtract(a, b):
+     """Return a - b."""
+     return a - b
++
++
++def divide(a, b):
++    """Return a / b, or None when b is zero."""
++    if b == 0:
++        return None
++    return a / b
+diff --git a/tests/test_calc.py b/tests/test_calc.py
+--- a/tests/test_calc.py
++++ b/tests/test_calc.py
+@@ -1,6 +1,6 @@
+ import unittest
+ 
+-from sample.calc import add, subtract
++from sample.calc import add, divide, subtract
+ 
+ 
+ class TestCalc(unittest.TestCase):
+@@ -11,5 +11,10 @@
+         self.assertEqual(subtract(5, 3), 2)
+ 
+ 
++    def test_divide(self):
++        self.assertEqual(divide(6, 3), 2)
++        self.assertIsNone(divide(1, 0))
++
++
+ if __name__ == "__main__":
+     unittest.main()

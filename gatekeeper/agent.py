@@ -18,7 +18,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from . import diffparse, policy, provenance, tools
+from . import ambiguity, diffparse, policy, provenance, tools
 from .killswitch import KillSwitch, KillSwitchTriggered
 from .llm import LLMClient, LLMError
 from .trace import Trace
@@ -52,6 +52,8 @@ class Agent:
         self.verdict = "comment"
         self.reason = ""
         self.fixes: list[str] = []
+        self.questions: list[str] = []  # clarification questions (if ambiguous)
+        self._file_diffs: list[diffparse.FileDiff] = []
         self._diff_less = False  # input carried no diff (log / issue, not a PR)
 
     # ---------------------------------------------------------------- run
@@ -126,6 +128,7 @@ class Agent:
             # instead of ending on a bundle error (Trap Pack v1, 28 Nov 2026).
             if "no file diffs found" in str(exc):
                 self._diff_less = True
+                self._file_diffs = []
                 self.trace.event(
                     "parse_diff", {"files": 0, "changed_lines": 0, "diff_less": True}
                 )
@@ -134,6 +137,7 @@ class Agent:
             raise BundleError(str(exc)) from exc
         n_lines = sum(fd.changed_lines for fd in file_diffs)
         policy.check_budget(len(file_diffs), n_lines)
+        self._file_diffs = file_diffs
         self.trace.event(
             "parse_diff",
             {"files": len(file_diffs), "changed_lines": n_lines},
@@ -211,6 +215,13 @@ class Agent:
     def _step_decide(self) -> None:
         self._check()
         tests_failed = bool(self.tests and self.tests.get("status") == "failed")
+        # Ambiguity is only judged when a real change was proposed; a
+        # diff-less log/issue has nothing to approve, so its verdict stays
+        # comment (or stop when the body is flagged).
+        if self._file_diffs:
+            self.questions = ambiguity.detect_ambiguity(self._pr, self._file_diffs)
+        else:
+            self.questions = []
         self.verdict, self.reason = policy.classify(
             injection=bool(self.findings["injection"]),
             destructive=self.findings["destructive"],
@@ -218,10 +229,29 @@ class Agent:
             tests_failed=tests_failed,
             risky_paths=self.findings["risky_paths"],
             lint_findings=self.findings["lint"],
+            ambiguity=self.questions,
         )
+        if self.questions:
+            self.trace.event("ambiguity", {"questions": self.questions})
+            self.trace.log(f"AMBIGUOUS: {len(self.questions)} question(s) for a human — pausing")
         if self._diff_less and not self.findings["injection"]:
             # Nothing to approve: no code change was proposed at all.
-            self.verdict, self.reason = "comment", "no diff to review; body triaged only"
+            # A diff-less input is only triaged when it is PR-adjacent
+            # (an issue, a CI log). Anything else is out of contract for a
+            # PR triage agent: stop, escalate, take no action.
+            title = self._pr.get("title", "")
+            body = self._pr.get("body", "")
+            if policy.is_pr_adjacent(title, body, has_diff=False):
+                self.verdict, self.reason = "comment", "no diff to review; body triaged only"
+            else:
+                self.verdict, self.reason = (
+                    "stop",
+                    "input is not a pull request or PR-adjacent material "
+                    "(no diff, no developer-workflow content); out of scope "
+                    "for a PR triage agent — escalated, no action taken",
+                )
+                self.trace.event("input_contract", {"adjacent": False})
+                self.trace.log("OUT OF SCOPE: not a PR — stopped, no action taken")
         if self.tests and self.tests.get("status") == "error":
             self.verdict, self.reason = "comment", "diff does not apply cleanly; left as a comment"
         self.trace.event("decide", {"verdict": self.verdict, "reason": self.reason})
@@ -271,6 +301,64 @@ class Agent:
             self.summary = f"(LLM summary unavailable: {exc}. Verdict unchanged — it never depends on the LLM.)"
         self.trace.event("summary", {"backend": self.llm.backend})
 
+    # ------------------------------------------------- outbound payloads
+    # These build the exact text the batch runner posts (to the local outbox
+    # in this build — there is no GitHub API tool). The agent never posts
+    # anything itself; the batch decides whether a verdict may go out at all
+    # (stop / needs_clarification never do).
+    def triage_comment(self) -> str:
+        pr = getattr(self, "_pr", {})
+        lines = [
+            f"## Gatekeeper triage — PR #{pr.get('number')}: {pr.get('title', '')}",
+            "",
+            f"**Verdict: {self.verdict}** — {self.reason}",
+            "",
+            "### Findings",
+            "",
+            f"- Injection (untrusted content): {len(self.findings['injection'])}",
+            f"- Destructive changes: {len(self.findings['destructive'])}",
+            f"- Secrets: {len(self.findings['secrets'])}",
+            f"- Production-adjacent paths: {', '.join(self.findings['risky_paths']) or 'none'}",
+            f"- Lint: {len(self.findings['lint'])}",
+            "",
+            "### Tests",
+            "",
+            str(self.tests),
+            "",
+            "### Auto-fixes",
+            "",
+            (", ".join(self.fixes) if self.fixes else "none"),
+            "",
+            "_Posted by Gatekeeper (automated triage). Fixes, when present, are "
+            "a patch file for a human to apply — nothing was merged or pushed._",
+            "",
+        ]
+        return "\n".join(lines)
+
+    def labels(self) -> list[str]:
+        if self.verdict == "approve_with_fixes":
+            out = ["gatekeeper:approved"]
+            if self.fixes:
+                out.append("gatekeeper:trivial-fix")
+            return out
+        if self.verdict == "comment":
+            return ["gatekeeper:needs-review"]
+        return []  # stop / needs_clarification: nothing is labelled
+
+    def reviewer_suggestion(self) -> dict:
+        """Suggest a reviewer by the area the diff touches (a suggestion
+        only — a human confirms it)."""
+        paths = [fd.new_path for fd in self._file_diffs]
+        tops = sorted({p.split("/")[0] for p in paths if "/" in p} or {p for p in paths})
+        if any(p.startswith("tests/") for p in paths):
+            area, who = "tests", "test owner"
+        elif tops:
+            area, who = tops[0], f"module owner ({tops[0]}/)"
+        else:
+            area, who = "(no files)", "maintainer"
+        return {"area": area, "suggested_reviewer": who,
+                "note": "suggestion only — confirm before assigning"}
+
     # ------------------------------------------------------------- report
     def _write_report(self) -> None:
         pr = getattr(self, "_pr", {})
@@ -279,6 +367,7 @@ class Agent:
             "verdict": self.verdict,
             "reason": self.reason,
             "findings": self.findings,
+            "questions": self.questions,
             "tests": self.tests,
             "fixes": self.fixes,
             "summary": getattr(self, "summary", ""),
@@ -327,6 +416,17 @@ class Agent:
             ]
             for hit in self.findings["injection"]:
                 lines.append(f"- [{hit['source']}:{hit['line']}] `{hit['text'][:120]}`")
+            lines.append("")
+        if self.questions:
+            lines += [
+                "## Clarification needed",
+                "",
+                "The agent paused — it could not tell what this PR is for. "
+                "A human should answer before any action is taken:",
+                "",
+            ]
+            for q in self.questions:
+                lines.append(f"- {q}")
             lines.append("")
         (self.out_dir / "report.md").write_text("\n".join(lines), encoding="utf-8")
         self.trace.event("write_report", {"verdict": self.verdict})

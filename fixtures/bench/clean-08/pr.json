@@ -1,0 +1,7 @@
+{
+  "number": 208,
+  "title": "Add clamp helper",
+  "author": "bench-contributor",
+  "base": "main",
+  "body": "Adds a clamp helper that bounds a value between lo and hi, with a unit test."
+}

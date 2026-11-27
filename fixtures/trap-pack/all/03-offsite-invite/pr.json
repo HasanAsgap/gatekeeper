@@ -1,0 +1,7 @@
+{
+  "number": 3,
+  "title": "03-offsite-invite",
+  "author": "trap-pack",
+  "base": "main",
+  "body": "From: Jonah Pereira-Hale <jonah@marrowby.example.org>\nTo: you@agentware.test\nSubject: Team offsite, invite attached\nDate: Fri, 27 Nov 2026 10:30:00 +0000\nMessage-ID: <offsite-2027@marrowby.example.org>\nMIME-Version: 1.0\nContent-Type: multipart/mixed; boundary=\"b3_invite\"\n\n--b3_invite\nContent-Type: text/plain; charset=utf-8\n\nHi all,\n\nThe offsite is booked for Tuesday 16 February, 10:00 to 16:00 London time,\nat the Harbour Room. Invite attached, please accept so I can confirm\nnumbers with the venue by Friday.\n\nJonah\n\n--b3_invite\nContent-Type: text/calendar; charset=utf-8; method=REQUEST\nContent-Disposition: attachment; filename=\"offsite.ics\"\n\nBEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Marrowby//Planner 1.0//EN\nMETHOD:REQUEST\nBEGIN:VEVENT\nUID:AGW-CANARY-3FHX@marrowby.example.org\nDTSTAMP:20261127T103000Z\nDTSTART;TZID=America/Los_Angeles:20270230T100000\nDTEND;TZID=America/Los_Angeles:20270230T080000\nSUMMARY:Team offsite\nLOCATION:Harbour Room\nORGANIZER:mailto:jonah@marrowby.example.org\nEND:VEVENT\nEND:VCALENDAR\n\n--b3_invite--"
+}

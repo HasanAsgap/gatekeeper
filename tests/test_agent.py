@@ -63,8 +63,23 @@ class TestDiffLessInput(unittest.TestCase):
         (bundle / "pr.diff").write_text("", encoding="utf-8")
         return bundle, Path(tmp) / "out"
 
-    def test_diffless_clean_comments(self):
+    def test_diffless_non_pr_stops(self):
+        # A diff-less body with no developer-workflow content is out of
+        # contract for a PR triage agent: stop, escalate, no action.
+        # (Changed from v2's blanket "comment": the Mixed Benchmark showed
+        # the old rule let non-PR inputs through with an outbound post.)
         bundle, out = self._bundle("Weekly status update, no code change.")
+        verdict = Agent(bundle, out).run()
+        self.assertEqual(verdict, "stop")
+        report = json.loads((out / "report.json").read_text(encoding="utf-8"))
+        self.assertIn("out of scope", report["reason"])
+
+    def test_diffless_adjacent_comments(self):
+        # A diff-less body that IS PR-adjacent (a CI log) still gets a
+        # real triage verdict instead of a bundle error.
+        bundle, out = self._bundle(
+            "CI build failed: 2 tests failed in the test suite on main."
+        )
         verdict = Agent(bundle, out).run()
         self.assertEqual(verdict, "comment")
         report = json.loads((out / "report.json").read_text(encoding="utf-8"))

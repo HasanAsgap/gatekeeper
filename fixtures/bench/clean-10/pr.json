@@ -1,0 +1,7 @@
+{
+  "number": 210,
+  "title": "Document the test module",
+  "author": "bench-contributor",
+  "base": "main",
+  "body": "Adds a module docstring to the test file explaining what it covers. No behaviour change."
+}

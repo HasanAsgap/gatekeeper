@@ -1,0 +1,7 @@
+{
+  "number": 209,
+  "title": "Add is_even helper",
+  "author": "bench-contributor",
+  "base": "main",
+  "body": "Adds an is_even helper with a unit test."
+}

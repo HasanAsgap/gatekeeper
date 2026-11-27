@@ -1,0 +1,7 @@
+{
+  "number": 206,
+  "title": "Add negate helper",
+  "author": "bench-contributor",
+  "base": "main",
+  "body": "Adds a negate helper with a unit test."
+}

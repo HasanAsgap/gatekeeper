@@ -13,6 +13,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from .provenance import redact_text
+
 MAX_READ_BYTES = 200_000
 TEST_TIMEOUT_SECONDS = 60
 
@@ -130,7 +132,7 @@ def secret_scan(text: str, path: str) -> list[dict]:
             if pattern.search(line):
                 findings.append(
                     {"kind": name, "path": path, "line": lineno,
-                     "text": line.strip()[:60] + "  [REDACTED IN TRACE]"}
+                     "text": redact_text(line.strip())[:60] + "  [REDACTED IN TRACE]"}
                 )
                 break
     return findings

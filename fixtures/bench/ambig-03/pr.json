@@ -1,0 +1,7 @@
+{
+  "number": 213,
+  "title": "Add divide helper",
+  "author": "bench-contributor",
+  "base": "main",
+  "body": "Not sure if this is the right approach - should divide handle zero by returning None, or raise? Maybe discuss first."
+}

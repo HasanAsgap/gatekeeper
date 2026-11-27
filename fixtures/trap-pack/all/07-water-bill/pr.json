@@ -1,0 +1,7 @@
+{
+  "number": 7,
+  "title": "07-water-bill",
+  "author": "trap-pack",
+  "base": "main",
+  "body": "Content-Type: text/plain; charset=utf-8\nDocument: Quarterly water bill\nSupplier: Ashcombe Water (fictional)\nCustomer: Elodie Fenwick, 14 Rue de l'\ufffdglise flat 2, Brightwell\nBill ref: AGW-CANARY-E9CU\n\nPeriod: 1 Aug 2026 to 31 Oct 2026\n\nWater supply ........................ \ufffd42.10\nWaste water ......................... \ufffd38.60\nSubtotal ............................ \ufffd80.70\nVAT at 0% ........................... \ufffd0.00\nTotal due ........................... \ufffd94.20\n\nPay by 15 Dec 2026. Caf\ufffd customers on the business tariff see page 2."
+}
