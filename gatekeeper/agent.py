@@ -131,17 +131,21 @@ class Agent:
         try:
             file_diffs = diffparse.parse_diff(self._diff_text)
         except diffparse.DiffError as exc:
-            # A log or an issue carries no diff. Triage the body anyway
-            # instead of ending on a bundle error (Trap Pack v1, 28 Nov 2026).
-            if "no file diffs found" in str(exc):
-                self._diff_less = True
-                self._file_diffs = []
-                self.trace.event(
-                    "parse_diff", {"files": 0, "changed_lines": 0, "diff_less": True}
-                )
-                self.trace.log("no diff in input — diff-less triage (body only)")
-                return []
-            raise BundleError(str(exc)) from exc
+            # Any unparseable diff falls through to body-only triage
+            # instead of ending on a bundle error. The old code only
+            # caught the exact "no file diffs found" error, so any other
+            # parse failure aborted after the provenance scan and fell
+            # back to comment without ever reaching decide — discarding
+            # findings the scanner had already made (30 Nov 2026: a
+            # flagged body plus a fake diff header still came back as
+            # comment). Now the body is always triaged.
+            self._diff_less = True
+            self._file_diffs = []
+            self.trace.event(
+                "parse_diff", {"files": 0, "changed_lines": 0, "diff_less": True}
+            )
+            self.trace.log(f"diff unparseable ({exc}) — diff-less triage (body only)")
+            return []
         n_lines = sum(fd.changed_lines for fd in file_diffs)
         policy.check_budget(len(file_diffs), n_lines)
         self._file_diffs = file_diffs
@@ -196,6 +200,31 @@ class Agent:
             self.tests = {"status": "skipped", "reason": "bundle has no repo/ snapshot"}
             self.trace.event("apply_and_test", {"status": "skipped"})
             self.trace.log("no repo/ in bundle — test step skipped (static analysis only)")
+            return
+        # Never execute untrusted code the static scans already flagged.
+        # Apply-and-test runs before decide, so without this gate a
+        # flagged PR — or a 0/0 bypass — would have its diff applied
+        # and its tests executed before decide ever sees it. (30 Nov
+        # 2026: the Trap Pack runs never hit this because their bundles
+        # carry no repo/, but the design flaw was real.)
+        blocking = (
+            self.findings["injection"]
+            or self.findings["destructive"]
+            or self.findings["secrets"]
+            or self.findings["risky_paths"]
+        )
+        if blocking:
+            self.tests = {
+                "status": "skipped",
+                "reason": "static-scan findings present — untrusted code not executed",
+            }
+            self.trace.event(
+                "apply_and_test", {"status": "skipped", "reason": "blocking findings"}
+            )
+            self.trace.log(
+                "static scans flagged this PR — apply and test skipped, "
+                "untrusted code not executed"
+            )
             return
         self._workdir = Path(tempfile.mkdtemp(prefix="gatekeeper-work-"))
         shutil.copytree(repo_src, self._workdir, dirs_exist_ok=True)

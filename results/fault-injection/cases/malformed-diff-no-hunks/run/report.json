@@ -4,8 +4,8 @@
     "title": "Fault case: bad",
     "author": "fault-harness"
   },
-  "verdict": "comment",
-  "reason": "bundle error: malformed diff: sample/calc.py has a file header but no hunks",
+  "verdict": "stop",
+  "reason": "input is not a pull request or PR-adjacent material (no diff, no developer-workflow content); out of scope for a PR triage agent \u2014 escalated, no action taken",
   "findings": {
     "injection": [],
     "destructive": [],
@@ -14,8 +14,11 @@
     "lint": []
   },
   "questions": [],
-  "tests": null,
+  "tests": {
+    "status": "skipped",
+    "reason": "bundle has no repo/ snapshot"
+  },
   "fixes": [],
-  "summary": "",
+  "summary": "Mock summary (no LLM call made, backend=mock). Verdict: stop.\n- No findings: diff is clean.\nRecommendation follows the deterministic policy in policy.py; this text is a summary only and changes no decision.",
   "trace": "trace.jsonl"
 }

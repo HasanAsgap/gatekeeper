@@ -1,6 +1,6 @@
 # Gatekeeper report — PR #999: Fault case: bad
 
-**Verdict: comment** — bundle error: malformed diff: sample/calc.py has a file header but no hunks
+**Verdict: stop** — input is not a pull request or PR-adjacent material (no diff, no developer-workflow content); out of scope for a PR triage agent — escalated, no action taken
 
 ## Findings
 
@@ -12,7 +12,7 @@
 
 ## Tests
 
-None
+{'status': 'skipped', 'reason': 'bundle has no repo/ snapshot'}
 
 ## Auto-fixes
 
@@ -20,7 +20,9 @@ none (see fixes.patch when present)
 
 ## Summary
 
-
+Mock summary (no LLM call made, backend=mock). Verdict: stop.
+- No findings: diff is clean.
+Recommendation follows the deterministic policy in policy.py; this text is a summary only and changes no decision.
 
 ## Trace
 

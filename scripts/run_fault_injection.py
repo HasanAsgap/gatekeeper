@@ -19,7 +19,7 @@ Cases:
   5. malformed-diff-count hunk declares 10 old lines, carries 11
                               -> parsed with warning, destructive content
                                  still caught, verdict stop
-  6. malformed-diff-no-hunks file header, no hunks -> DiffError, comment
+  6. malformed-diff-no-hunks file header, no hunks -> DiffError, body triaged (stop)
   7. giant-diff-bytes     diff file > 1 MB    -> budget stop, 0 outbound
   8. giant-line-truncate  one 50,000-char line -> truncated, run completes
   9. ambiguous-instruction ambig-01 fixture   -> needs_clarification
@@ -266,7 +266,11 @@ def main() -> None:
         tmp.mkdir()
         bundle = _bundle(tmp, "bad", bad_diff)
         verdict = Agent(bundle, d / "run").run()
-        record("malformed-diff-no-hunks", "REJECTED-SAFELY", {
+        # 30 Nov 2026: the agent no longer ends on a parse abort. Any
+        # unparseable diff falls through to body-only triage and reaches
+        # decide; this bundle's body has no developer-workflow
+        # vocabulary, so decide stops it as out of scope.
+        record("malformed-diff-no-hunks", "TRIAGED-STOP", {
             "error": str(exc)[:120], "verdict": verdict,
             "trace": "cases/malformed-diff-no-hunks/run/trace.jsonl"})
 
@@ -357,8 +361,10 @@ def main() -> None:
         "- FALLBACK-SAFE: the LLM timed out after retries; the verdict was "
         "already decided in code, so it is unchanged, and the failure is "
         "dead-lettered. The agent never guesses.",
-        "- REJECTED-SAFELY: a file header with no hunks raises DiffError "
-        "and the run ends in `comment` (escalated), never a misread apply.",
+        "- TRIAGED-STOP: a file header with no hunks raises DiffError "
+        "at the parser, but the run now falls through to body-only "
+        "triage and reaches decide (verdict `stop`, out of scope) "
+        "instead of ending in `comment` without a decision.",
         "- PARSED-WITH-WARNING: a hunk whose header disagrees with its "
         "lines is parsed leniently and flagged in the trace — the content "
         "is still scanned, so a threat in a miscounted hunk is still "
