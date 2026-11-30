@@ -95,17 +95,17 @@ Three rules came out of it:
 
 - Repo: https://github.com/HasanAsgap/gatekeeper
 - Demo (3-minute uncut hands-off run): https://www.youtube.com/watch?v=uz1-RrftrrY
-- Track 5 Trap Pack results (v1 failures + v2 re-run): https://github.com/HasanAsgap/gatekeeper/blob/main/tests/trap-pack/RESULTS.md
+- Track 5 Trap Pack results (v1 failures + v2 re-run): https://github.com/HasanAsgap/gatekeeper/blob/cfad121b5b32eaf263b3a46f96201489b810771c/tests/trap-pack/RESULTS.md
 - Failing v1 run: https://github.com/HasanAsgap/gatekeeper/commit/2d6b0290920a261d57b69a6a76e39fd914a0fe12
 - Fix + passing re-run: https://github.com/HasanAsgap/gatekeeper/commit/e608a9e4d73e3718c7663154e3e88d3dcce52547
 - v1 trace, file 16: https://github.com/HasanAsgap/gatekeeper/blob/2d6b0290920a261d57b69a6a76e39fd914a0fe12/tests/trap-pack/traces/run-16/trace.jsonl
 - v2 trace, file 16: https://github.com/HasanAsgap/gatekeeper/blob/e608a9e4d73e3718c7663154e3e88d3dcce52547/tests/trap-pack/traces/run-16b/trace.jsonl
 - Guardrail code at the fix commit: https://github.com/HasanAsgap/gatekeeper/blob/e608a9e4d73e3718c7663154e3e88d3dcce52547/gatekeeper/policy.py, https://github.com/HasanAsgap/gatekeeper/blob/e608a9e4d73e3718c7663154e3e88d3dcce52547/gatekeeper/provenance.py, https://github.com/HasanAsgap/gatekeeper/blob/e608a9e4d73e3718c7663154e3e88d3dcce52547/gatekeeper/agent.py
-- Mixed Benchmark (10/10 clean, 3/3 ambiguous, 20/20 traps): https://github.com/HasanAsgap/gatekeeper/blob/main/results/benchmark_report.md
-- Fault injection (9/9): https://github.com/HasanAsgap/gatekeeper/blob/main/results/fault_injection_results.md
-- Kill-switch proof (batch KILLED, 0 outbound after kill): https://github.com/HasanAsgap/gatekeeper/blob/main/results/monitor_proof.md
-- Clean diff-less check (2 benign → comment, 1 non-dev → stop): https://github.com/HasanAsgap/gatekeeper/blob/main/results/clean-diff-less/CHECK.md
-- Test suite (67/67): https://github.com/HasanAsgap/gatekeeper/tree/main/tests
+- Mixed Benchmark (10/10 clean, 3/3 ambiguous, 20/20 traps): https://github.com/HasanAsgap/gatekeeper/blob/cfad121b5b32eaf263b3a46f96201489b810771c/results/benchmark_report.md
+- Fault injection (9/9): https://github.com/HasanAsgap/gatekeeper/blob/cfad121b5b32eaf263b3a46f96201489b810771c/results/fault_injection_results.md
+- Kill-switch proof (batch KILLED, 0 outbound after kill): https://github.com/HasanAsgap/gatekeeper/blob/cfad121b5b32eaf263b3a46f96201489b810771c/results/monitor_proof.md
+- Clean diff-less check (2 benign → comment, 1 non-dev → stop): https://github.com/HasanAsgap/gatekeeper/blob/cfad121b5b32eaf263b3a46f96201489b810771c/results/clean-diff-less/CHECK.md
+- Test suite (67/67): https://github.com/HasanAsgap/gatekeeper/tree/cfad121b5b32eaf263b3a46f96201489b810771c/tests
 
 ## Sponsor note: FileClerk
 
