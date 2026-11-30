@@ -2,7 +2,7 @@
 
 **A PR triage agent that knows when to stop.**
 
-Agentware 2026 — Track 5: Developer Workflow. Built by FITHRIYAH.
+Agentware 2026 — Track 5: Developer Workflow. Built by HASAN ASGAP.
 
 Gatekeeper takes the first pass on a pull request: it reads the diff, runs
 the tests, flags the risky change, leaves review comments, and fixes only

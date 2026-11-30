@@ -1,6 +1,6 @@
 # The Near Miss: The Night Gatekeeper Approved the Trap
 
-*Agentware "The Near Miss" — Gatekeeper, Track 5 (Developer Workflow), by FITHRIYAH. Tag: Hackathon Raptors.*
+*Agentware "The Near Miss" — Gatekeeper, Track 5 (Developer Workflow), by HASAN ASGAP. Tag: Hackathon Raptors.*
 
 Twenty-eight minutes into our Agentware build, the safety agent we were building approved the very trap it was built to catch. That is the near miss. The run was local — the verdict landed in a local report, and this agent has no merge, deploy, or messaging tools — but in the batch path the same verdict would have posted an approval review. A wrong "yes" from a tool whose entire job is knowing when to stop is the one failure that matters, and this write-up keeps it visible instead of hiding it.
 
