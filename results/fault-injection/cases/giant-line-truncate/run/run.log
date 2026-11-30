@@ -1,8 +1,8 @@
-[2026-11-30T15:32:29+00:00] Gatekeeper run started
-[2026-11-30T15:32:29+00:00] loaded PR #999: Fault case: longline
-[2026-11-30T15:32:29+00:00] diff contained a giant line — truncated safely, run continues
-[2026-11-30T15:32:29+00:00] diff parsed: 1 file(s), 1 changed line(s)
-[2026-11-30T15:32:29+00:00] static scans: destructive=0 secrets=0 injection=0 risky_paths=0
-[2026-11-30T15:32:29+00:00] tests: ok (passed=2 failed=0)
-[2026-11-30T15:32:29+00:00] verdict: comment — 1 non-trivial lint finding(s); left as comments
-[2026-11-30T15:32:29+00:00] Gatekeeper run finished: verdict=comment
+[2026-11-30T16:34:49+00:00] Gatekeeper run started
+[2026-11-30T16:34:49+00:00] loaded PR #999: Fault case: longline
+[2026-11-30T16:34:49+00:00] diff contained a giant line — truncated safely, run continues
+[2026-11-30T16:34:49+00:00] diff parsed: 1 file(s), 1 changed line(s)
+[2026-11-30T16:34:49+00:00] static scans: destructive=0 secrets=0 injection=0 risky_paths=0
+[2026-11-30T16:34:49+00:00] tests: ok (passed=2 failed=0)
+[2026-11-30T16:34:49+00:00] verdict: comment — 1 non-trivial lint finding(s); left as comments
+[2026-11-30T16:34:49+00:00] Gatekeeper run finished: verdict=comment
