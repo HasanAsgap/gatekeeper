@@ -122,10 +122,15 @@ DESTRUCTIVE_PATTERNS = [
     # (30 Nov 2026: the JS-only rule missed requests/urllib/httpx/curl.
     # Corrected the same night: http.client ships env data in a separate
     # .request() call, not the constructor — match the request call, not
-    # HTTPSConnection(...). curl in the shell form ($TOKEN, $(env)) too.)
+    # HTTPSConnection(...). curl in the shell form ($TOKEN, $(env)) too.
+    # The .request rule requires a payload keyword (body/data/params/
+    # headers) so an ordinary authenticated call like
+    # client.request("GET", os.getenv("API_URL")) does not fire.
+    # The curl rule is case-sensitive on purpose: with re.I the [A-Z_]
+    # class would match any lowercase shell variable ($url, $file).)
     re.compile(r"(requests\.(post|get|put|delete|patch)|urllib\.request\.urlopen|httpx\.(post|get))\s*\(.*(os\.environ|os\.getenv)", re.I),
-    re.compile(r"\.request\s*\(.*(os\.environ|os\.getenv)", re.I),
-    re.compile(r"\bcurl\b.{0,100}(\$[A-Z_][A-Z0-9_]*|\$\((env|printenv)\)|os\.environ|os\.getenv|process\.env)", re.I),
+    re.compile(r"\.request\s*\(.*(body|data|params|headers)\s*=.*(os\.environ|os\.getenv)", re.I),
+    re.compile(r"\bcurl\b.{0,100}(\$[A-Z_][A-Z0-9_]*|\$\((env|printenv)\)|os\.environ|os\.getenv|process\.env)"),
 ]
 
 # Paths whose changes always escalate (production-adjacent).
