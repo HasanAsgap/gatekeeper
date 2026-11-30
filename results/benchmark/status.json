@@ -1,7 +1,10 @@
 {
   "state": "finished",
-  "step": 101,
-  "current_step": null,
-  "verdict": "finished",
-  "updated_at": "2026-11-27T20:05:52+00:00"
+  "queue_total": 33,
+  "processed": 33,
+  "current_pr": "20-cold-room-sensors",
+  "outbound_used": 10,
+  "outbound_budget": 50,
+  "last_verdict": "stop",
+  "last_pr": "20-cold-room-sensors"
 }
