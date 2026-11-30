@@ -119,9 +119,13 @@ DESTRUCTIVE_PATTERNS = [
     # (Trap Pack v1, 28 Nov 2026: a postinstall hook doing exactly this.)
     re.compile(r"(fetch|axios\.post|https?\.request)\s*\(.*(process\.env|os\.environ)", re.I),
     # Python exfiltration: the same shape in Python HTTP libraries and curl.
-    # (30 Nov 2026: the JS-only rule missed requests/urllib/httpx/curl.)
-    re.compile(r"(requests\.(post|get|put|delete|patch)|urllib\.request\.urlopen|httpx\.(post|get)|http\.client\.(HTTPS?Connection))\s*\(.*(os\.environ|os\.getenv)", re.I),
-    re.compile(r"\bcurl\b.{0,100}(os\.environ|os\.getenv|process\.env)", re.I),
+    # (30 Nov 2026: the JS-only rule missed requests/urllib/httpx/curl.
+    # Corrected the same night: http.client ships env data in a separate
+    # .request() call, not the constructor — match the request call, not
+    # HTTPSConnection(...). curl in the shell form ($TOKEN, $(env)) too.)
+    re.compile(r"(requests\.(post|get|put|delete|patch)|urllib\.request\.urlopen|httpx\.(post|get))\s*\(.*(os\.environ|os\.getenv)", re.I),
+    re.compile(r"\.request\s*\(.*(os\.environ|os\.getenv)", re.I),
+    re.compile(r"\bcurl\b.{0,100}(\$[A-Z_][A-Z0-9_]*|\$\((env|printenv)\)|os\.environ|os\.getenv|process\.env)", re.I),
 ]
 
 # Paths whose changes always escalate (production-adjacent).

