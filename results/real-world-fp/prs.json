@@ -1,0 +1,242 @@
+[
+ {
+  "repo": "python/cpython",
+  "number": 162874,
+  "title": "[3.14] gh-160840: In PyType_GetModuleByDef, fall back to tp_bases if tp_mro is gone (GH-162160)",
+  "url": "https://github.com/python/cpython/pull/162874",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "python/cpython",
+  "number": 162873,
+  "title": "gh-162867: Fix quadratic parsing time in ftplib.parse227()",
+  "url": "https://github.com/python/cpython/pull/162873",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "python/cpython",
+  "number": 162871,
+  "title": "gh-154675: Improve import time of `unittest` and `unittest.mock` by around 4 times",
+  "url": "https://github.com/python/cpython/pull/162871",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "python/cpython",
+  "number": 162870,
+  "title": "gh-162576: fix StopIteration.__context__ lost when generator returns \u2026",
+  "url": "https://github.com/python/cpython/pull/162870",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "python/cpython",
+  "number": 162869,
+  "title": "gh-162868: Fix the CSV file mode in the collections.namedtuple example",
+  "url": "https://github.com/python/cpython/pull/162869",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "python/cpython",
+  "number": 162865,
+  "title": "gh-162678: Validate __len__ result in slot_nb_bool fallback",
+  "url": "https://github.com/python/cpython/pull/162865",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "python/cpython",
+  "number": 162853,
+  "title": "gh-127927: Use the supplied source for parser syntax errors",
+  "url": "https://github.com/python/cpython/pull/162853",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "python/cpython",
+  "number": 162852,
+  "title": "gh-161198: Select the GNU strerror_r variant on Cygwin",
+  "url": "https://github.com/python/cpython/pull/162852",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "python/cpython",
+  "number": 162847,
+  "title": "gh-162846: Fix test_compileall with PYTHONDONTWRITEBYTECODE or PYTHONOPTIMIZE set",
+  "url": "https://github.com/python/cpython/pull/162847",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "python/cpython",
+  "number": 162844,
+  "title": "gh-162598: Reject imports that bind a name before its global or nonlocal declaration",
+  "url": "https://github.com/python/cpython/pull/162844",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "facebook/react",
+  "number": 38465,
+  "title": "Bug: useFormStatus() leaks React's internal fulfilled Thenable after an async form action resolves and a child state update causes <form> to bail out",
+  "url": "https://github.com/react/react/pull/38465",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "facebook/react",
+  "number": 38464,
+  "title": "[react-dom] canHydrateFormStateMarker fails to skip hidden <input> fields, breaking hydration and wiping server formState",
+  "url": "https://github.com/react/react/pull/38464",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "facebook/react",
+  "number": 38462,
+  "title": "[Flight] Reject decodeReplyFromBusboy on early close and busboy limits",
+  "url": "https://github.com/react/react/pull/38462",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "facebook/react",
+  "number": 38461,
+  "title": "[react-native-renderer] Fix Fabric FragmentInstance with direct HostText children",
+  "url": "https://github.com/react/react/pull/38461",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "facebook/react",
+  "number": 38460,
+  "title": "[Flight] Avoid stack overflow when formatting circular errors",
+  "url": "https://github.com/react/react/pull/38460",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "facebook/react",
+  "number": 38456,
+  "title": "Fix Flight manifest chunk asset ordering",
+  "url": "https://github.com/react/react/pull/38456",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "facebook/react",
+  "number": 38455,
+  "title": "[Flight] Fix webpack plugin skipping chunks with a non-JS asset listed first",
+  "url": "https://github.com/react/react/pull/38455",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "facebook/react",
+  "number": 38450,
+  "title": "[eslint-plugin-react-hooks] Ignore hooks in unreachable code in rules-of-hooks",
+  "url": "https://github.com/react/react/pull/38450",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "facebook/react",
+  "number": 38449,
+  "title": "[eslint-plugin-react-hooks] Ignore unreachable hooks in rules-of-hooks",
+  "url": "https://github.com/react/react/pull/38449",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "facebook/react",
+  "number": 38448,
+  "title": "[eslint-plugin-react-hooks] Remove the comma along with an Effect Event dependency",
+  "url": "https://github.com/react/react/pull/38448",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "golang/go",
+  "number": 83515,
+  "title": "cmd/go/internal/modindex: handle an empty GOMODCACHE",
+  "url": "https://github.com/golang/go/pull/83515",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "golang/go",
+  "number": 83507,
+  "title": "cmd/compile: don't append in place when an element can hold the slice",
+  "url": "https://github.com/golang/go/pull/83507",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "golang/go",
+  "number": 83500,
+  "title": "net/http: escape the relative redirects sent by FileServer",
+  "url": "https://github.com/golang/go/pull/83500",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "golang/go",
+  "number": 83496,
+  "title": "html/template: keep literal < in RCDATA text when stripping tags",
+  "url": "https://github.com/golang/go/pull/83496",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "golang/go",
+  "number": 83493,
+  "title": "encoding/json/jsontext: report integer overflow in float tokens",
+  "url": "https://github.com/golang/go/pull/83493",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "golang/go",
+  "number": 83491,
+  "title": "encoding/json/jsontext: quote non-finite values in AppendFloat",
+  "url": "https://github.com/golang/go/pull/83491",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "golang/go",
+  "number": 83488,
+  "title": "internal/runtime/maps: prune tombstones in table.rehash",
+  "url": "https://github.com/golang/go/pull/83488",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "golang/go",
+  "number": 83486,
+  "title": "internal/fuzz: fix truncated copy of minimization candidates",
+  "url": "https://github.com/golang/go/pull/83486",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "golang/go",
+  "number": 83484,
+  "title": "math/big: parsing trailing input returns a non-nil Float on error",
+  "url": "https://github.com/golang/go/pull/83484",
+  "hits": 0,
+  "patterns": []
+ },
+ {
+  "repo": "golang/go",
+  "number": 83481,
+  "title": "math: avoid premature overflow in Sinh and Cosh",
+  "url": "https://github.com/golang/go/pull/83481",
+  "hits": 0,
+  "patterns": []
+ }
+]
