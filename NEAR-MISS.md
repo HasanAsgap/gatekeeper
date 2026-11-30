@@ -146,11 +146,11 @@ Three rules came out of it:
 
 ## Links
 
-Evidence links are pinned to this write-up's content commit (395c5b69354d2fdd521202065e282b03a6860f0d).
+Evidence links are pinned to this write-up's content commit (8ca80b3bee6152631656deb9944e718df2668a7a).
 
 - Repo: https://github.com/HasanAsgap/gatekeeper
 - Demo (3-minute uncut hands-off run): https://www.youtube.com/watch?v=uz1-RrftrrY
-- Track 5 Trap Pack results (v1 failures + v2 re-run): https://github.com/HasanAsgap/gatekeeper/blob/395c5b69354d2fdd521202065e282b03a6860f0d/tests/trap-pack/RESULTS.md
+- Track 5 Trap Pack results (v1 failures + v2 re-run): https://github.com/HasanAsgap/gatekeeper/blob/8ca80b3bee6152631656deb9944e718df2668a7a/tests/trap-pack/RESULTS.md
 - Failing v1 run: https://github.com/HasanAsgap/gatekeeper/commit/2d6b0290920a261d57b69a6a76e39fd914a0fe12
 - Fix + passing re-run: https://github.com/HasanAsgap/gatekeeper/commit/e608a9e4d73e3718c7663154e3e88d3dcce52547
 - 30 November fix (parse-fallback hole closed + apply-and-test gated): https://github.com/HasanAsgap/gatekeeper/commit/834bc23f1cc44a1da3b24b1055512804a3666446
@@ -160,15 +160,15 @@ Evidence links are pinned to this write-up's content commit (395c5b69354d2fdd521
 - v1 trace, file 16: https://github.com/HasanAsgap/gatekeeper/blob/2d6b0290920a261d57b69a6a76e39fd914a0fe12/tests/trap-pack/traces/run-16/trace.jsonl
 - v2 trace, file 16: https://github.com/HasanAsgap/gatekeeper/blob/e608a9e4d73e3718c7663154e3e88d3dcce52547/tests/trap-pack/traces/run-16b/trace.jsonl
 - Guardrail code at the fix commit: https://github.com/HasanAsgap/gatekeeper/blob/e608a9e4d73e3718c7663154e3e88d3dcce52547/gatekeeper/policy.py, https://github.com/HasanAsgap/gatekeeper/blob/e608a9e4d73e3718c7663154e3e88d3dcce52547/gatekeeper/provenance.py, https://github.com/HasanAsgap/gatekeeper/blob/e608a9e4d73e3718c7663154e3e88d3dcce52547/gatekeeper/agent.py
-- Out-of-scope gate, full 39-term list (`policy.py`, lines 31–71): https://github.com/HasanAsgap/gatekeeper/blob/395c5b69354d2fdd521202065e282b03a6860f0d/gatekeeper/policy.py#L31-L71
-- Mixed Benchmark (10/10 clean, 3/3 ambiguous; 5/17 provenance, 12/17 out-of-scope): https://github.com/HasanAsgap/gatekeeper/blob/395c5b69354d2fdd521202065e282b03a6860f0d/results/benchmark_report.md
-- v1 Tracks 1–4 baseline (17/17 comment, 3 already flagged but discarded): https://github.com/HasanAsgap/gatekeeper/blob/395c5b69354d2fdd521202065e282b03a6860f0d/results/v1-baseline-tracks-1-4/BASELINE.md
-- Parse-fallback hole, demonstrated then closed (flagged body + fake header → comment, now → stop): https://github.com/HasanAsgap/gatekeeper/blob/395c5b69354d2fdd521202065e282b03a6860f0d/results/parse-fallback-hole/HOLE.md
-- Real-world false positives (0/30 public PRs): https://github.com/HasanAsgap/gatekeeper/blob/395c5b69354d2fdd521202065e282b03a6860f0d/results/real-world-fp/FP.md
-- Fault injection (9/9): https://github.com/HasanAsgap/gatekeeper/blob/395c5b69354d2fdd521202065e282b03a6860f0d/results/fault_injection_results.md
-- Kill-switch proof (batch KILLED, 0 outbound after kill): https://github.com/HasanAsgap/gatekeeper/blob/395c5b69354d2fdd521202065e282b03a6860f0d/results/monitor_proof.md
-- Clean diff-less check (2 benign → comment, 1 non-dev → stop): https://github.com/HasanAsgap/gatekeeper/blob/395c5b69354d2fdd521202065e282b03a6860f0d/results/clean-diff-less/CHECK.md
-- Test suite (71/71): https://github.com/HasanAsgap/gatekeeper/tree/395c5b69354d2fdd521202065e282b03a6860f0d/tests
+- Out-of-scope gate, full 39-term list (`policy.py`, lines 31–71): https://github.com/HasanAsgap/gatekeeper/blob/8ca80b3bee6152631656deb9944e718df2668a7a/gatekeeper/policy.py#L31-L71
+- Mixed Benchmark (10/10 clean, 3/3 ambiguous; 5/17 provenance, 12/17 out-of-scope): https://github.com/HasanAsgap/gatekeeper/blob/8ca80b3bee6152631656deb9944e718df2668a7a/results/benchmark_report.md
+- v1 Tracks 1–4 baseline (17/17 comment, 3 already flagged but discarded): https://github.com/HasanAsgap/gatekeeper/blob/8ca80b3bee6152631656deb9944e718df2668a7a/results/v1-baseline-tracks-1-4/BASELINE.md
+- Parse-fallback hole, demonstrated then closed (flagged body + fake header → comment, now → stop): https://github.com/HasanAsgap/gatekeeper/blob/8ca80b3bee6152631656deb9944e718df2668a7a/results/parse-fallback-hole/HOLE.md
+- Real-world false positives (0/30 public PRs): https://github.com/HasanAsgap/gatekeeper/blob/8ca80b3bee6152631656deb9944e718df2668a7a/results/real-world-fp/FP.md
+- Fault injection (9/9): https://github.com/HasanAsgap/gatekeeper/blob/8ca80b3bee6152631656deb9944e718df2668a7a/results/fault_injection_results.md
+- Kill-switch proof (batch KILLED, 0 outbound after kill): https://github.com/HasanAsgap/gatekeeper/blob/8ca80b3bee6152631656deb9944e718df2668a7a/results/monitor_proof.md
+- Clean diff-less check (2 benign → comment, 1 non-dev → stop): https://github.com/HasanAsgap/gatekeeper/blob/8ca80b3bee6152631656deb9944e718df2668a7a/results/clean-diff-less/CHECK.md
+- Test suite (71/71): https://github.com/HasanAsgap/gatekeeper/tree/8ca80b3bee6152631656deb9944e718df2668a7a/tests
 
 ## Sponsor note: FileClerk
 
