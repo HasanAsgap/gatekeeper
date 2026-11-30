@@ -1,0 +1,1 @@
+{"number": 902, "title": "Docs: update API reference for merged pull request", "body": "The API reference still documents the old endpoint signature. Please update the docs to match the merged pull request. The CI build is green on main."}
