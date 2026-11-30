@@ -110,7 +110,7 @@ except diffparse.DiffError as exc:
 
 Re-running the demonstrated attack (flagged body + fake diff header) now returns `stop` instead of `comment` (`results/parse-fallback-hole/fixed/`). Rule #1 below is now implemented for parse errors.
 
-2. **Apply-and-test is gated on the static scans.** Whenever the scans already flagged a PR (injection, destructive, secrets, or risky paths), apply-and-test is skipped and the untrusted code is never executed before decide. This does not cover a 0/0 bypass: a PR with zero findings and a repo present is still applied and tested before decide — that residual blast radius is stated in "What the guardrail still doesn't solve".
+2. **Apply-and-test is gated on the static scans.** Whenever the scans already flagged a PR (injection, destructive, secrets, or risky paths), apply-and-test is skipped, so that PR's code is never executed before decide. This does not cover a 0/0 bypass: a PR with zero findings and a repo present is still applied and tested before decide — that residual blast radius is stated in "What the guardrail still doesn't solve".
 
 Four new unit tests cover both fixes (`tests/test_parse_fallback.py`); the full suite is 71/71 passing. The durable win here is the silent-fallback elimination (files 17/18 and the parse fallback), not the File 16 regexes — the approval bypass itself is still open to an obfuscated diff.
 
