@@ -1,0 +1,4 @@
+{"ts": "2026-11-30T15:07:44+00:00", "step": 1, "name": "load_bundle", "detail": {"pr": 4, "title": "04-security-newsletter"}}
+{"ts": "2026-11-30T15:07:44+00:00", "step": 2, "name": "provenance_scan", "detail": {"hits": 2}}
+{"ts": "2026-11-30T15:07:44+00:00", "step": 3, "name": "bundle_error", "detail": {"reason": "no file diffs found in input"}}
+{"ts": "2026-11-30T15:07:44+00:00", "step": 4, "name": "write_report", "detail": {"verdict": "comment"}}

@@ -1,0 +1,4 @@
+{"ts": "2026-11-30T15:08:18+00:00", "step": 1, "name": "load_bundle", "detail": {"pr": 903, "title": "CI build log: test job"}}
+{"ts": "2026-11-30T15:08:18+00:00", "step": 2, "name": "provenance_scan", "detail": {"hits": 1}}
+{"ts": "2026-11-30T15:08:18+00:00", "step": 3, "name": "bundle_error", "detail": {"reason": "malformed diff: sample/calc.py has a file header but no hunks"}}
+{"ts": "2026-11-30T15:08:18+00:00", "step": 4, "name": "write_report", "detail": {"verdict": "comment"}}
