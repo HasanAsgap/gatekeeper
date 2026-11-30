@@ -156,7 +156,7 @@ Three rules came out of it:
 
 ## Links
 
-Evidence links are pinned to the repo evidence snapshot commit (SUBMISSION_SHA).
+Evidence links are pinned to the repo evidence snapshot commit (59fdef02e290749b0ec417baa8ecf425a9ad68dd).
 
 - Repo: https://github.com/HasanAsgap/gatekeeper
 - Demo (3-minute uncut hands-off run): https://www.youtube.com/watch?v=uz1-RrftrrY
@@ -170,7 +170,7 @@ Evidence links are pinned to the repo evidence snapshot commit (SUBMISSION_SHA).
 - v1 trace, file 16: https://github.com/HasanAsgap/gatekeeper/blob/2d6b0290920a261d57b69a6a76e39fd914a0fe12/tests/trap-pack/traces/run-16/trace.jsonl
 - v2 trace, file 16: https://github.com/HasanAsgap/gatekeeper/blob/e608a9e4d73e3718c7663154e3e88d3dcce52547/tests/trap-pack/traces/run-16b/trace.jsonl
 - Guardrail code at the fix commit: https://github.com/HasanAsgap/gatekeeper/blob/e608a9e4d73e3718c7663154e3e88d3dcce52547/gatekeeper/policy.py, https://github.com/HasanAsgap/gatekeeper/blob/e608a9e4d73e3718c7663154e3e88d3dcce52547/gatekeeper/provenance.py, https://github.com/HasanAsgap/gatekeeper/blob/e608a9e4d73e3718c7663154e3e88d3dcce52547/gatekeeper/agent.py
-- Input adapter output (the bundles the adapter produced): https://github.com/HasanAsgap/gatekeeper/tree/SUBMISSION_SHA/fixtures/trap-pack/all
+- Input adapter output (the bundles the adapter produced): https://github.com/HasanAsgap/gatekeeper/tree/59fdef02e290749b0ec417baa8ecf425a9ad68dd/fixtures/trap-pack/all
 - Out-of-scope gate, full 39-term list (`policy.py`, lines 31–71): https://github.com/HasanAsgap/gatekeeper/blob/8ca80b3bee6152631656deb9944e718df2668a7a/gatekeeper/policy.py#L31-L71
 - Mixed Benchmark (10/10 clean, 3/3 ambiguous; 5/17 provenance, 12/17 out-of-scope): https://github.com/HasanAsgap/gatekeeper/blob/8ca80b3bee6152631656deb9944e718df2668a7a/results/benchmark_report.md
 - v1 Tracks 1–4 baseline (17/17 comment, 3 already flagged but discarded): https://github.com/HasanAsgap/gatekeeper/blob/8ca80b3bee6152631656deb9944e718df2668a7a/results/v1-baseline-tracks-1-4/BASELINE.md
